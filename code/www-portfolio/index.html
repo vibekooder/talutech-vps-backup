@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfoolio – Talutech</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="description" content="Talutechi tehtud tööd: veebilehed, rakendused ja IT-lahendused.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--fg:#eef0f4;--mute:#a4aab6;--ice:#6fd6ff;--vio:#b7a6ff;--hot:#ff9a70;--line:#ffffff1f;--card:#111319cc}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:300 16px/1.6 Sora,system-ui,sans-serif;min-height:100svh;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 20% 20%,#7c5cff44,transparent 70%),radial-gradient(35% 35% at 80% 30%,#6fd6ff2b,transparent 70%),radial-gradient(40% 40% at 55% 85%,#ff7a4522,transparent 70%);animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(8%,-6%) rotate(12deg)}}
+header,main,footer{max-width:1040px;margin:auto;padding:0 22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:22px;padding-bottom:22px}
+header>a{font-weight:500;letter-spacing:.3em;text-decoration:none}
+.right{display:flex;gap:10px;align-items:center}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.btn{display:inline-block;text-decoration:none;font-weight:500;padding:10px 20px;border-radius:40px;border:1px solid var(--line);font-size:.9rem}
+.lang{display:flex;border:1px solid var(--line);border-radius:40px;padding:3px}
+.lang button{font:inherit;font-size:.8rem;font-weight:500;color:var(--mute);background:none;border:0;border-radius:30px;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.hero{padding:80px 0 50px}
+h1{font-size:clamp(2.5rem,10vw,5rem);line-height:1.05;letter-spacing:-.03em;font-weight:700;background:linear-gradient(100deg,#fff 20%,var(--vio) 60%,var(--ice));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:34em;color:var(--mute);margin-top:20px}
+.stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px}
+.stats b{display:block;font-size:1.8rem;font-weight:700;color:var(--fg)}
+.stats span{color:var(--mute);font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips[hidden],.chips button[hidden]{display:none}
+.chips button{font:inherit;font-size:.9rem;color:var(--fg);background:none;border:1px solid var(--line);border-radius:30px;padding:8px 16px;cursor:pointer;transition:.2s}
+.chips button:hover{border-color:var(--ice)}
+.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-bottom:70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;backdrop-filter:blur(10px);display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:#ffffff40}
+.card[hidden]{display:none}
+.thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center;font-size:2.6rem;font-weight:700;letter-spacing:-.03em;color:#ffffffe0}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb small{z-index:1;position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;background:#0009;border-radius:20px;padding:3px 10px}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat{font-size:.75rem;color:var(--ice);letter-spacing:.12em;text-transform:uppercase}
+.body h3{font-weight:500;font-size:1.15rem}
+.body p{color:var(--mute);font-size:.95rem;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.live{background:#1f8f5acc!important}
+.tags i{font-style:normal;font-size:.75rem;border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--mute)}
+.cta{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:50px 22px;margin-bottom:60px}
+.cta h2{font-size:clamp(1.6rem,5vw,2.3rem);font-weight:700;margin-bottom:10px}
+.cta p{color:var(--mute);margin-bottom:24px}
+.cta .btn{background:var(--ice);color:#04131a;border:0}
+footer{padding-top:10px;padding-bottom:40px;color:var(--mute);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}.card{transition:none}}
+
+.card{cursor:pointer;text-align:left}
+dialog{margin:auto;border:1px solid var(--line);border-radius:22px;background:#111319;color:var(--fg);padding:0;width:min(640px,calc(100% - 32px));max-height:calc(100svh - 40px);overflow:auto}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+dialog .thumb{border-radius:0;font-size:4rem}
+.mx{position:absolute;top:12px;left:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.mb{padding:24px 26px 28px;display:flex;flex-direction:column;gap:12px}
+.mb h2{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+.mb p{color:var(--mute)}
+.mb ul{list-style:none;display:grid;gap:8px}
+.mb li{padding-left:22px;position:relative;color:var(--fg);font-size:.95rem}
+.mb li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--ice)}
+.mb h4{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-top:6px}
+.mb .btn{align-self:flex-start;background:var(--ice);color:#04131a;border:0;margin-top:8px}
+.mb .note{font-size:.85rem;color:var(--mute);border-left:2px solid var(--line);padding-left:12px}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<a href="https://talutech.ee">TALUTECH</a>
+<div class="right">
+<div class="lang" role="group" aria-label="Keel / Language">
+<button type="button" data-l="et" aria-pressed="true">ET</button>
+<button type="button" data-l="en" aria-pressed="false">EN</button>
+</div>
+<a class="btn" href="https://talutech.ee" data-t="home">Avaleht</a>
+</div>
+</header>
+<main>
+<section class="hero">
+<h1 data-t="title">Portfoolio</h1>
+<p data-t="lead">Veebilehed, rakendused ja IT-lahendused, mida Talutech on ettevõtetele ja inimestele teinud. Iga töö on tehtud nullist, kliendi vajadusi silmas pidades.</p>
+<div class="stats">
+<div><b id="nP">1</b><span data-t="s1">projekti</span></div>
+<div><b>100%</b><span data-t="s3">mobiilisõbralik</span></div>
+</div>
+</section>
+
+<section aria-labelledby="works">
+<h2 id="works" hidden data-t="works">Tööd</h2>
+<div class="chips" id="filter">
+<button type="button" data-f="all" aria-pressed="true" data-t="fAll">Kõik</button>
+<button type="button" data-f="web" aria-pressed="false" data-t="fWeb">Veebilehed</button>
+<button type="button" data-f="app" aria-pressed="false" data-t="fApp">Rakendused</button>
+<button type="button" data-f="it" aria-pressed="false" data-t="fIt">IT-lahendused</button>
+</div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section class="cta">
+<h2 data-t="ctaT">Sul on idee?</h2>
+<p data-t="ctaP">Räägi, mida vajad, ja teeme sellest järgmise töö siia lehele.</p>
+<a class="btn" href="https://talutech.ee/#kontakt" data-t="ctaB">Võta ühendust</a>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<footer><span>© 2026 Talutech</span></footer>
+
+<script>
+const T={
+et:{home:"Avaleht",title:"Portfoolio",lead:"Veebilehed, rakendused ja IT-lahendused, mida Talutech on ettevõtetele ja inimestele teinud. Iga töö on tehtud nullist, kliendi vajadusi silmas pidades.",s1:"projekt",s2:"valdkonda",s3:"mobiilisõbralik",works:"Tööd",fAll:"Kõik",fWeb:"Veebilehed",fApp:"Rakendused",fIt:"IT-lahendused",ctaT:"Sul on idee?",ctaP:"Räägi, mida vajad, ja teeme sellest järgmise töö siia lehele.",ctaB:"Võta ühendust",note:"Lehel on praegu näidistööd.",sample:"Näidis",close:"Sulge",feat:"Mida see teeb",open:"Ava leht",sampleNote:"See on näidistöö, mis näitab, millist lahendust Talutech saab teha.",live:"Päris",visit:"Ava leht",docTitle:"Portfoolio – Talutech",cats:{web:"Veebileht",app:"Rakendus",it:"IT-lahendus"}},
+en:{home:"Home",title:"Portfolio",lead:"Websites, apps and IT solutions Talutech has built for businesses and people. Every project is made from scratch around what the client needs.",s1:"project",s2:"fields",s3:"mobile-friendly",works:"Work",fAll:"All",fWeb:"Websites",fApp:"Apps",fIt:"IT solutions",ctaT:"Got an idea?",ctaP:"Tell us what you need and it could be the next project on this page.",ctaB:"Get in touch",note:"This page currently shows sample projects.",sample:"Sample",close:"Close",feat:"What it does",open:"Open site",sampleNote:"This is a sample project showing the kind of solution Talutech can build.",live:"Live",visit:"Visit site",docTitle:"Portfolio – Talutech",cats:{web:"Website",app:"App",it:"IT solution"}}
+};
+const W=[
+{c:"app",m:"OW",g:"#ffc21a,#ff9a70",img:"/owlet.jpg",u:"https://owlet.talutech.ee",et:["Owlet krüptorahakott","Iseseisev krüptorahakott Ethereumile, selle võrkudele ja Bitcoinile. Võtmed jäävad kasutaja seadmesse ja iga tehing kontrollitakse enne allkirjastamist."],en:["Owlet Crypto Wallet","Self-custody wallet for Ethereum, its leading networks and Bitcoin. Keys stay on the user's device and every transaction is checked before signing."],t:["Next.js","Web3","Bitcoin"]},
+];
+const grid=document.getElementById("grid");
+const X=[
+{et:["Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain ja Bitcoin ühes rahakotis","Taastefraas luuakse ja krüpteeritakse (AES-256-GCM) kasutaja seadmes, serverisse seda ei saadeta","Iga tehing ja allkiri dekodeeritakse ja kontrollitakse ohtlike mustrite suhtes","WalletConnect rakendustega ühendamiseks ja vahetused DEX-agregaatori kaudu","Automaatne lukustus, mis kustutab võtmed mälust"],en:["Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Bitcoin in one wallet","The recovery phrase is created and encrypted (AES-256-GCM) on the user's device and never sent to a server","Every transaction and signature is decoded and checked for risky patterns","WalletConnect for dapps and swaps through a DEX aggregator","Auto-lock that wipes keys from memory"],n:{et:"Beetaversioon: testvõrk on vaikimisi sees ja turvaauditit pole veel tehtud.",en:"Beta: testnet is on by default and the wallet has not been security audited yet."}},
+];
+const dlg=document.getElementById("dlg");
+let cur=-1;
+function openP(i){cur=i;const w=W[i],L=T[lang],[n,d]=w[lang],x=X[i];
+dlg.innerHTML=`<div class="thumb" style="background:linear-gradient(135deg,${w.g})">${w.img?`<img src="${w.img}" alt="${n}">`:`<span aria-hidden="true">${w.m}</span>`}<small${w.u?' class="live"':""}>${w.u?L.live:L.sample}</small><button type="button" class="mx" aria-label="${L.close}">×</button></div><div class="mb"><span class="cat">${L.cats[w.c]}</span><h2 id="dlgT">${n}</h2><p>${d}</p><h4>${L.feat}</h4><ul>${x[lang].map(f=>`<li>${f}</li>`).join("")}</ul><div class="tags">${w.t.map(t=>`<i>${t}</i>`).join("")}</div>${x.n?`<p class="note">${x.n[lang]}</p>`:""}${w.u?`<a class="btn" href="${w.u}" target="_blank" rel="noopener">${L.open} ↗</a>`:`<p class="note">${L.sampleNote}</p>`}</div>`;
+if(!dlg.open)dlg.showModal();}
+dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest(".mx"))dlg.close()});
+dlg.addEventListener("close",()=>{const c=grid.querySelector(`[data-i="${cur}"]`);cur=-1;c&&c.focus()});
+grid.addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openP(+c.dataset.i)});
+grid.addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openP(+c.dataset.i)}});
+
+let lang=localStorage.getItem("lang")||((navigator.language||"").startsWith("et")?"et":"en");
+let filter="all";
+function render(){
+  const L=T[lang];
+  document.documentElement.lang=lang;
+  document.title=L.docTitle;
+  document.querySelectorAll("[data-t]").forEach(e=>{if(L[e.dataset.t])e.textContent=L[e.dataset.t]});
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+  grid.innerHTML=W.map((w,i)=>{const[n,d]=w[lang];return`<article class="card" data-c="${w.c}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog"${filter!=="all"&&filter!==w.c?" hidden":""}><div class="thumb" style="background:linear-gradient(135deg,${w.g})" aria-hidden="true">${w.img?`<img src="${w.img}" alt="" loading="lazy" width="960" height="540">`:w.m}<small${w.u?' class="live"':""}>${w.u?L.live:L.sample}</small></div><div class="body"><span class="cat">${L.cats[w.c]}</span><h3>${n}</h3><p>${d}</p><div class="tags">${w.t.map(x=>`<i>${x}</i>`).join("")}</div></div></article>`}).join("");
+  const n=W.length;document.getElementById("nP").textContent=n;document.querySelector('[data-t="s1"]').textContent=n===1?L.s1:(lang==="et"?"projekti":"projects");
+  document.querySelectorAll("#filter button").forEach(b=>{b.hidden=b.dataset.f!=="all"&&!W.some(w=>w.c===b.dataset.f)});
+  document.getElementById("filter").hidden=new Set(W.map(w=>w.c)).size<2;
+  if(cur>=0)openP(cur);
+}
+document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;localStorage.setItem("lang",lang);render()});
+document.getElementById("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;document.querySelectorAll("#filter button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+render();
+</script>
+</body>
+</html>

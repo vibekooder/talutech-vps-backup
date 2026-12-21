@@ -1,0 +1,20 @@
+[Unit]
+Description=Owlet wallet (beta)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=owlet
+WorkingDirectory=/opt/owlet/app
+EnvironmentFile=/etc/owlet.env
+ExecStart=/usr/bin/node /opt/owlet/app/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/owlet/app/.next
+
+[Install]
+WantedBy=multi-user.target

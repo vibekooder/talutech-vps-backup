@@ -1,0 +1,25 @@
+[Unit]
+Description=fatality.win Discord bot (tickets + Stripe)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fatalitybot
+Group=fatalitybot
+WorkingDirectory=/opt/fatality-bot
+EnvironmentFile=/opt/fatality-bot/.env
+Environment=DATA_DIR=/opt/fatality-bot/data
+Environment=PRODUCTS_FILE=/opt/fatality-bot/products.json
+Environment=WEBHOOK_HOST=127.0.0.1
+ExecStart=/opt/fatality-bot/venv/bin/python -m bot
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/fatality-bot/data
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Kontaktide otsija: äriregistri avaandmete värskendus (esmaspäeviti 04:30)
+30 4 * * 1 www-data /usr/bin/python3 /opt/talutech-admin/rik_import.py >> /var/lib/talutech-rik/import.log 2>&1

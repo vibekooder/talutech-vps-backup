@@ -1,0 +1,8 @@
+[Unit]
+Description=RelayOS: fetch new email
+After=relayos.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/relayos/.env.local
+ExecStart=/bin/sh -c 'curl -fsS -m 240 -X POST -H "x-cron-secret: $$CRON_SECRET" http://127.0.0.1:3000/api/mail/poll >/dev/null'

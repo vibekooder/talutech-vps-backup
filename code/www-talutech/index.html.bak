@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talutech – arvutiremont ja veebilehed Paides</title>
+<meta name="claude:search" content="Animated one-page website in Estonian for Talutech, a computer repair and website creation business in Paide. Visitors pick a computer symptom to see likely causes, browse services and see an animated website being assembled. Dark design with gradient glow, a moving circuit board and an animated laptop.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300&family=Space+Grotesk:wght@500;700&family=Unbounded:wght@600;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot" aria-hidden="true">
+<svg class="core" viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="70" stroke-width="3" stroke-dasharray="110 40"/><circle cx="100" cy="100" r="80" stroke-width="2" stroke-dasharray="30 20"/><circle cx="100" cy="100" r="92" stroke-width="6" stroke-dasharray="1 9"/>
+<path d="M55 70H30V45M145 70h25V45M55 130H30v25M145 130h25v25M100 50V20M100 150v30"/>
+<rect x="55" y="55" width="90" height="90" rx="14" fill="#0b1024" stroke="#3d7bff"/>
+<text x="80" y="93" style="--f:-90px -90px">T</text><text x="120" y="93" style="--f:90px -90px;animation-delay:.15s">A</text><text x="80" y="132" style="--f:-90px 90px;animation-delay:.3s">L</text><text x="120" y="132" style="--f:90px 90px;animation-delay:.45s">U</text>
+</svg>
+<div id="word">TALUTECH</div>
+<div id="load"><span id="stat"></span><i></i><span id="pct">0%</span></div>
+</div>
+<canvas id="net" aria-hidden="true"></canvas><div id="prog"></div><div id="glow"></div>
+<header>
+<canvas id="pcb" aria-hidden="true"></canvas>
+<nav class="wrap">
+<div class="logo" aria-label="Talutech"><b>T</b><b>A</b><b>L</b><b>U</b></div>
+<div class="links"><a href="#teenused">Teenused</a><a href="#hinnad">Hinnad</a><a href="#kontakt">Kontakt</a></div>
+</nav>
+<div class="wrap hero">
+<div>
+<h1 id="h1">Arvutiremont ja veebilehed.</h1>
+<p>Talutech Paides parandab arvuteid, loob veebilehti ja arendab tarkvara.</p>
+<a class="btn" href="#kontakt">Võta ühendust</a> <a class="ghost" href="#hinnad">Vaata hindu</a>
+</div>
+<svg class="float" viewBox="0 0 400 300" role="img" aria-label="Sülearvuti diagnostikas">
+<rect x="50" y="20" width="300" height="205" rx="14" fill="#14171b" stroke="#cdd2dc" stroke-width="3"/>
+<g class="fan" fill="#cdd2dc"><path id="bl" d="M200 122C185 90 195 65 220 72C232 90 220 112 200 122Z"/><use href="#bl" transform="rotate(72 200 122)"/><use href="#bl" transform="rotate(144 200 122)"/><use href="#bl" transform="rotate(216 200 122)"/><use href="#bl" transform="rotate(288 200 122)"/><circle cx="200" cy="122" r="13" fill="#3d7bff"/></g>
+<circle cx="200" cy="122" r="62" fill="none" stroke="#262b33" stroke-width="5"/>
+<rect class="scan" x="56" y="30" width="288" height="3" fill="#3ef0ff"/>
+<text id="log" x="66" y="212"></text>
+<path d="M18 236H382L362 262H38Z" fill="#cdd2dc"/>
+<rect x="170" y="239" width="60" height="7" rx="3" fill="#8b93a1"/>
+<text class="tool" x="335" y="50" font-size="54">🔧</text>
+<text class="tool" x="10" y="190" font-size="44" style="animation-delay:-1.2s">🪛</text>
+</svg>
+</div>
+</header>
+<div class="band" aria-hidden="true"><div id="band"></div></div>
+
+
+<main class="wrap">
+<section id="teenused">
+<h2>Millega saame aidata?</h2>
+<div class="grid duo">
+<article class="card rv"><span class="ico">🔧</span><h3>Arvutiremont</h3><p>Leiame vea ja teeme arvuti korda.</p><ul><li>Diagnostika</li><li>Puhastus ja hooldus</li><li>Osade vahetus</li><li>Viiruste eemaldamine</li></ul></article>
+<article class="card rv"><span class="ico">🌐</span><h3>Veebilehed</h3><p>Moodne leht, mis töötab igal ekraanil.</p><ul><li>Kujundus</li><li>Ehitus</li><li>Telefonivaade</li></ul></article>
+<article class="card rv"><span class="ico">💻</span><h3>Tarkvaraarendus</h3><p>Tarkvara, mis on tehtud sinu vajaduse järgi.</p><ul><li>Erilahendused</li><li>Kodeerimine</li><li>Arutame idee koos läbi</li></ul></article>
+</div>
+<p class="more">Lisaks aitame muude tehnikamuredega ja tuleme väljakutsele.</p>
+</section>
+
+<section id="hinnad">
+<h2>Hinnakiri</h2>
+<ul class="price rv">
+<li><span>Diagnostika<small>Remondi tellimisel arvestatakse diagnostika remondi hinna sisse.</small></span><b>alates 15 €</b></li>
+<li><span>Puhastus ja termopasta vahetus</span><b>alates 35 €</b></li>
+<li><span>SSD või mälu paigaldus<small>Varuosa hind lisandub.</small></span><b>alates 15 €</b></li>
+<li><span>Viiruste eemaldamine</span><b>alates 30 €</b></li>
+<li><span>Operatsioonisüsteemi paigaldus<small>Kliendi litsentsiga.</small></span><b>alates 40 €</b></li>
+<li><span>Väljakutse</span><b>alates 25 €</b></li>
+<li><span>Veebilehe tegemine</span><b>alates 150 €</b></li>
+</ul>
+</section>
+
+<section>
+<h2>Kuidas remont käib</h2>
+<ol class="steps" id="steps">
+<li><h3>Kirjeldad muret</h3><p>Kirjuta või helista ja räägi, mis toimub.</p></li>
+<li><h3>Uurime arvutit</h3><p>Teeme diagnostika ja leiame põhjuse.</p></li>
+<li><h3>Lepime hinnas kokku</h3><p>Alustame tööd alles sinu nõusolekul.</p></li>
+<li><h3>Parandame ja testime</h3><p>Enne tagastamist kontrollime, et kõik töötab.</p></li>
+</ol>
+</section>
+
+<section id="kontakt">
+<div class="end rv">
+<h2>Astu läbi või kirjuta</h2>
+<p>Telefon: <a href="tel:+37254440406">+372 5444 0406</a><br>E-post: <a href="mailto:talutech@mail.ee">talutech@mail.ee</a><br>Aadress: <a href="https://www.google.com/maps/search/?api=1&query=Jaama+15,+Paide" target="_blank" rel="noopener">Jaama 15, Paide</a></p>
+<a class="btn" href="mailto:talutech@mail.ee?subject=P%C3%A4ring%20Talutechile">Saada kiri</a> <a class="ghost" href="tel:+37254440406">Helista</a>
+</div>
+</section>
+</main>
+<footer>Talutech. Arvutiremont ja veebilehed. Jaama 15, Paide.</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

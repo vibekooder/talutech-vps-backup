@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talutech – arvutiabi Paides</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="description" data-ia="content:metaDesc" content="Arvutite hooldus, remont, veebilehed ja tarkvara Paides. Vajadusel tuleme kohale.">
+<meta name="theme-color" content="#06070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#06070a;--s1:#0c0e13;--s2:#11141b;--s3:#171b24;
+  --fg:#f2f4f8;--mute:#9aa1ad;--dim:#666d79;
+  --ice:#6fd6ff;--vio:#a78bfa;--mint:#58d6c9;--hot:#ff9a70;
+  --grad:linear-gradient(110deg,#6fd6ff 0%,#a78bfa 55%,#ff9a70 110%);
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
+  --r:20px;--w:1200px;--pad:24px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font:300 16px/1.65 Sora,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding-bottom:env(safe-area-inset-bottom,0px)}
+::selection{background:#6fd6ff40;color:#fff}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:6px}
+img,svg{display:block}
+
+/* Background layers */
+.bgwrap{position:absolute;top:0;left:0;right:0;height:1200px;overflow:hidden;pointer-events:none;z-index:0}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
+.bg-grid{position:absolute;inset:0 0 auto 0;height:1100px;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;background-position:center top;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.55}
+.bg-glow{position:absolute;top:-260px;left:50%;width:1100px;height:700px;transform:translateX(-50%);z-index:0;pointer-events:none;
+  background:radial-gradient(closest-side,#6fd6ff22,transparent 70%),radial-gradient(closest-side at 70% 60%,#a78bfa26,transparent 70%);filter:blur(10px)}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:1;max-width:var(--w);margin:0 auto;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+
+/* Type */
+h1{font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:1.02;letter-spacing:-.045em;font-weight:600}
+h2{font-size:clamp(2rem,4.2vw,3.4rem);line-height:1.06;letter-spacing:-.04em;font-weight:600}
+h3{font-size:1.06rem;font-weight:500;line-height:1.35;letter-spacing:-.01em}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.label{display:inline-flex;align-items:center;gap:10px;font:500 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.label b{color:var(--ice);font-weight:500}
+.label::after{content:"";width:28px;height:1px;background:var(--line2)}
+.lead{color:var(--mute);font-size:1.06rem;max-width:34em}
+.muted{color:var(--mute)}
+
+/* Buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;isolation:isolate;
+  text-decoration:none;font:500 .94rem/1 Sora,sans-serif;letter-spacing:-.005em;padding:15px 24px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#05121a;background:linear-gradient(180deg,#8fe0ff,#5ccdf8);border:1px solid #9be6ff;
+  box-shadow:0 1px 0 #ffffff80 inset,0 10px 30px -10px #6fd6ff99,0 0 0 1px #00000040;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,#ffffff90 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 #ffffff80 inset,0 16px 40px -12px #6fd6ffcc,0 0 0 1px #00000040}
+.btn:hover::before{transform:translateX(120%)}
+.btn .ar{transition:transform .35s var(--ease)}
+.btn:hover .ar{transform:translateX(3px)}
+.ghost{color:var(--fg);background:#ffffff08;border-color:var(--line2);box-shadow:0 1px 0 #ffffff14 inset}
+.ghost::before{background:linear-gradient(100deg,transparent 30%,#ffffff22 50%,transparent 70%)}
+.ghost:hover{background:#ffffff10;border-color:#ffffff30;box-shadow:0 1px 0 #ffffff14 inset}
+.sm{padding:11px 18px;font-size:.86rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* Cards with gradient hairline + spotlight */
+.card{position:relative;background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid var(--line);border-radius:var(--r);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 #ffffff0d inset,0 30px 60px -30px #000c}
+.spot{--mx:50%;--my:50%}
+.spot::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx) var(--my),#6fd6ff14,transparent 45%);}
+.spot:hover::after{opacity:1}
+
+/* Header */
+.top{position:fixed;top:14px;left:0;right:0;z-index:20;pointer-events:none;padding-top:env(safe-area-inset-top,0px)}
+.top .bar{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:calc(var(--w) - 2*var(--pad));margin:0 auto;height:62px;padding:0 10px 0 20px;
+  border-radius:999px;border:1px solid transparent;transition:background .4s,border-color .4s,box-shadow .4s,max-width .5s var(--ease)}
+.top.scrolled .bar{background:#0b0d12b8;border-color:var(--line);box-shadow:0 20px 50px -20px #000;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+@media (max-width:1250px){.top .bar{margin:0 var(--pad)}}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;letter-spacing:.26em;font-size:.92rem}
+.mark{display:grid;grid-template-columns:repeat(2,9px);gap:2px}
+.mark i{width:9px;height:9px;border-radius:2.5px;background:var(--fg)}
+.mark i:nth-child(2){background:var(--ice)}.mark i:nth-child(3){background:var(--vio)}.mark i:nth-child(4){opacity:.35}
+nav.main{display:flex;align-items:center;gap:4px}
+nav.main .link{text-decoration:none;color:var(--mute);font-size:.88rem;padding:9px 14px;border-radius:999px;transition:color .25s,background .25s}
+nav.main .link:hover{color:var(--fg);background:#ffffff0a}
+nav.main .btn{margin-left:6px}
+.lang{display:flex;flex:none;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:3px;margin-left:8px;background:#ffffff06}
+.lang button{font:500 .72rem/1 var(--mono);letter-spacing:.08em;color:var(--mute);background:none;border:0;border-radius:999px;padding:8px 10px;cursor:pointer;transition:color .2s,background .2s}
+.lang button:hover{color:var(--fg)}
+.lang button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+
+/* Sections */
+section{padding:clamp(64px,8vw,120px) 0}
+.head{display:grid;gap:18px;margin-bottom:clamp(32px,4vw,56px)}
+@media (min-width:900px){.head{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:48px}.head .lead{justify-self:end}}
+.head h2{margin-top:16px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:center;padding-top:clamp(130px,15vw,190px);padding-bottom:clamp(40px,5vw,64px)}
+@media (min-width:1020px){.hero{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:64px}.hero h1{font-size:clamp(2.6rem,4.5vw,3.75rem)}}
+.pill{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid var(--line2);background:#ffffff08;font-size:.8rem;color:var(--mute)}
+.pill .live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.pill .live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--mint);animation:ping 2s var(--ease) infinite}
+@keyframes ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hero-text{display:flex;flex-direction:column;gap:28px}
+#hq{display:inline-block;white-space:nowrap;transition:opacity .4s var(--ease),transform .4s var(--ease),filter .4s}
+#hq.out{opacity:0;transform:translateY(14px);filter:blur(6px)}
+.hero .lead{font-size:1.12rem}
+.contactline{display:flex;flex-wrap:wrap;gap:8px 22px;font:400 .82rem/1.4 var(--mono);color:var(--dim)}
+.contactline a{text-decoration:none;color:var(--mute)}
+.contactline a:hover{color:var(--fg)}
+
+.stage{position:relative}
+.stage::before{content:"";position:absolute;inset:8% -6% -8%;z-index:-1;background:radial-gradient(closest-side,#6fd6ff2a,transparent 70%),radial-gradient(closest-side at 80% 80%,#a78bfa30,transparent 70%);filter:blur(30px)}
+.term{font:400 .84rem/1.75 var(--mono);overflow:hidden;transform:perspective(1400px) rotateY(-6deg) rotateX(3deg);transition:transform .8s var(--ease)}
+.stage:hover .term{transform:perspective(1400px) rotateY(0) rotateX(0)}
+.winbar{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);background:#ffffff05}
+.dots{display:flex;gap:7px;flex:none}
+.dots i{width:11px;height:11px;border-radius:50%;background:#ffffff20}
+.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.path{flex:1;min-width:0;font:400 .78rem/1.4 var(--mono);color:var(--dim);background:#00000040;border:1px solid var(--line);border-radius:8px;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path b{color:var(--ice);font-weight:400}
+.term pre{margin:0;padding:20px 22px 24px;min-height:262px;white-space:pre-wrap;color:var(--mute);font:inherit}
+.term pre b{color:var(--ice);font-weight:400}.term pre i{font-style:normal;color:var(--mint)}.term pre u{text-decoration:none;color:var(--fg)}
+.cur{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;background:var(--ice);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-size:.8rem;background:#10131acc;border:1px solid var(--line2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 40px -18px #000;animation:float 6s ease-in-out infinite}
+.chip small{display:block;color:var(--dim);font:400 .68rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.chip b{font-weight:500}
+.chip .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#58d6c91f;color:var(--mint)}
+.chip.c1{left:-34px;bottom:-26px}
+.chip.c2{right:-22px;top:-24px;animation-delay:-3s}
+.chip.c2 .ico{background:#a78bfa24;color:var(--vio)}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* Marquee */
+.marquee{position:relative;z-index:1;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#ffffff03;overflow:hidden;padding:18px 0;contain:paint}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:12%;z-index:2;pointer-events:none}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.marquee::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.mq{display:flex;width:max-content;animation:mq 50s linear infinite;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;font:400 .86rem/1 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.12em}
+.mq .grp{display:flex;flex:none;align-items:center;gap:44px;padding-right:44px}
+.mq span{display:flex;align-items:center;gap:44px;white-space:nowrap}
+.mq span::after{content:"✦";color:var(--ice);opacity:.7}
+@keyframes mq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (max-width:760px){.marquee{padding:14px 0}.mq{font-size:.76rem;animation-duration:38s}.mq .grp,.mq span{gap:30px}.mq .grp{padding-right:30px}}
+
+/* Perks bento */
+.perks{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.perk{padding:26px 24px 24px;overflow:hidden}
+.perk .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:34px;background:linear-gradient(180deg,#ffffff12,#ffffff04);border:1px solid var(--line2);color:var(--ice)}
+.perk b{display:block;font-weight:500;font-size:1.02rem;letter-spacing:-.01em}
+.perk span{display:block;color:var(--mute);font-size:.88rem;margin-top:6px;line-height:1.55}
+@media (max-width:980px){.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.perks{grid-template-columns:minmax(0,1fr)}.perk .ic{margin-bottom:18px}}
+
+/* Explorer */
+.fx{overflow:hidden}
+.fx-body{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:400px}
+.fx-side{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:3px;background:#00000026}
+.fx-side small{font:500 .68rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:8px 10px 12px}
+.fx-side button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font:inherit;font-size:.9rem;color:var(--mute);background:none;border:1px solid transparent;border-radius:11px;padding:10px 11px;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+.fx-side button:hover{color:var(--fg);background:#ffffff08}
+.fx-side button[aria-selected=true]{color:var(--fg);background:#ffffff0d;border-color:var(--line2)}
+.fx-side button span:not(.fold){flex:1}
+.fx-side button em{font:400 .72rem/1 var(--mono);font-style:normal;color:var(--dim);padding:4px 7px;border-radius:6px;background:#ffffff08}
+.fold{flex:none;width:18px;height:14px;border-radius:2px 3px 3px 3px;background:var(--c,#6fd6ff);position:relative;box-shadow:0 0 14px -2px var(--c)}
+.fold::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:4px;border-radius:2px 2px 0 0;background:inherit}
+.fx-main{padding:24px}
+.fx-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.fx-head .fold{width:38px;height:29px;box-shadow:0 0 30px -4px var(--c)}
+.fx-head .fold::before{top:-6px;width:15px;height:7px}
+.fx-head h3{font-size:1.15rem}
+.fx-head p{color:var(--mute);font-size:.9rem;margin-top:2px}
+.fx-files{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));list-style:none}
+.fx-files li{display:flex;gap:13px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:#00000030;animation:fxin .45s var(--ease) both;transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.fx-files li:hover{border-color:var(--line2);background:#ffffff06;transform:translateY(-2px)}
+.fx-files li>div{min-width:0;flex:1}
+.fx-files li:nth-child(2){animation-delay:.05s}.fx-files li:nth-child(3){animation-delay:.1s}.fx-files li:nth-child(4){animation-delay:.15s}.fx-files li:nth-child(5){animation-delay:.2s}.fx-files li:nth-child(6){animation-delay:.25s}
+@keyframes fxin{from{opacity:0;transform:translateY(8px)}}
+.file{flex:none;width:24px;height:30px;border-radius:4px;border:1px solid #ffffff38;position:relative;margin-top:1px;background:linear-gradient(135deg,#ffffff08 70%,#ffffff30 70%)}
+.file::after{content:attr(data-ext);position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:600 6px/1 var(--mono);color:var(--c,#6fd6ff)}
+.fx-files b{display:block;font:500 .86rem/1.35 var(--mono);overflow-wrap:anywhere;color:var(--fg)}
+.fx-files span{display:block;color:var(--mute);font-size:.82rem;line-height:1.5;margin-top:4px}
+.fx-foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 18px;font:400 .72rem/1.4 var(--mono);color:var(--dim)}
+
+/* Process */
+.steps{position:relative;display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:28px 24px 26px}
+.steps .n{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.steps .n::before{content:"0" counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font:500 .8rem/1 var(--mono);color:var(--ice);border:1px solid #6fd6ff55;background:#6fd6ff12;box-shadow:0 0 24px -6px #6fd6ff88}
+.steps .n::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#6fd6ff55,transparent)}
+.steps li:last-child .n::after{background:linear-gradient(90deg,#58d6c955,transparent)}
+.steps p{color:var(--mute);margin-top:6px;font-size:.92rem}
+@media (max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.steps .n{margin-bottom:20px}}
+
+/* Prices */
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:960px){.split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.sum{position:sticky;top:100px}}
+.plist{padding:10px 0}
+.pgroup{display:flex;align-items:center;gap:12px;padding:18px 28px 8px;font:500 .7rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.pgroup::after{content:"";flex:1;height:1px;background:var(--line)}
+.pi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:16px;align-items:start;padding:14px 20px;border-radius:14px;margin:0 8px;transition:background .25s}
+label.pi{cursor:pointer}
+label.pi:hover{background:#ffffff06}
+.pi:has(input:checked){background:linear-gradient(90deg,#6fd6ff14,#6fd6ff05)}
+.pi input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:2px;border:1.5px solid #ffffff38;border-radius:6px;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+.pi input:hover{border-color:#ffffff70}
+.pi input:checked{background:var(--ice);border-color:var(--ice);box-shadow:0 0 16px -2px #6fd6ffaa}
+.pi input:checked::after{content:"";width:5px;height:10px;border:solid #04131a;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.pi .dot{width:20px;height:20px;margin-top:2px;display:grid;place-items:center}
+.pi .dot::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.pi strong{display:block;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.pi small{display:block;color:var(--mute);font-size:.84rem;line-height:1.55;margin-top:3px}
+.pi b{font:500 .92rem/1.4 var(--mono);color:var(--fg);white-space:nowrap;text-align:right}
+.pi b em{font-style:normal;color:var(--dim);font-weight:400;font-size:.76rem;margin-right:6px}
+.pi b i{display:block;font-style:normal;font-weight:400;font-size:.72rem;color:var(--dim)}
+.sum{padding:28px;overflow:hidden}
+.sum::before{content:"";position:absolute;top:-120px;right:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,#6fd6ff26,transparent);pointer-events:none}
+.sum .label{margin-bottom:14px}
+#sum-list{list-style:none;margin:18px 0 0;display:grid;gap:10px;min-height:24px}
+#sum-list li{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;font-family:var(--mono)}
+#sum-list li span{color:var(--mute);font-family:Sora,sans-serif}
+.sum .empty{color:var(--dim);font-size:.88rem}
+output{display:block;margin-top:20px;padding-top:20px;border-top:1px dashed var(--line2);font-size:clamp(2.2rem,4vw,2.9rem);font-weight:600;letter-spacing:-.04em;line-height:1.1}
+output small{display:block;font:400 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.sum .btn{width:100%;margin-top:22px}
+.terms{display:grid;gap:8px;margin-top:20px;list-style:none;color:var(--mute);font-size:.82rem}
+.terms li{display:flex;gap:10px}
+.terms li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--ice);margin-top:.62em}
+
+/* FAQ */
+.faq-grid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.faq-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:72px;align-items:start}.faq-side{position:sticky;top:110px}}
+.faq-side h2{margin-top:16px}
+.faq{display:grid;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 4px;font-weight:500;font-size:1.04rem;letter-spacing:-.01em;transition:color .2s}
+.faq summary:hover{color:var(--ice)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:
+  linear-gradient(var(--fg),var(--fg)) center/11px 1.5px no-repeat,linear-gradient(var(--fg),var(--fg)) center/1.5px 11px no-repeat;transition:transform .35s var(--ease),background-color .3s}
+.faq details[open] summary::after{transform:rotate(45deg);background-color:#ffffff10}
+.faq details p{padding:0 60px 24px 4px;color:var(--mute);max-width:44em}
+
+/* CTA */
+.cta{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:end;padding:clamp(36px,6vw,72px);overflow:hidden;border-radius:28px}
+@media (min-width:860px){.cta{grid-template-columns:minmax(0,1fr) auto}}
+.cta::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 90% at 0% 100%,#6fd6ff26,transparent 60%),radial-gradient(50% 80% at 100% 0%,#a78bfa30,transparent 60%),
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px}
+.cta h2{font-size:clamp(2.2rem,5vw,4rem);margin-top:16px}
+.cta p{margin-top:14px;max-width:30em}
+
+/* Contact */
+.contact{display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:960px){.contact{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px}}
+.contact h2{margin-top:16px}
+.info{display:grid;gap:10px;margin-top:32px}
+.info>a,.info>div{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#ffffff04;text-decoration:none;transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.info>a:hover{border-color:var(--line2);background:#ffffff08;transform:translateX(4px)}
+.info .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#6fd6ff14;color:var(--ice);border:1px solid #6fd6ff33}
+.info small{display:block;font:400 .68rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.info span{display:block;font-size:1.04rem;font-weight:500}
+.info .go{margin-left:auto;color:var(--dim);transition:color .25s,transform .25s var(--ease)}
+.info a:hover .go{color:var(--fg);transform:translate(2px,-2px)}
+#inq{display:grid;gap:16px;padding:clamp(22px,3vw,32px)}
+#inq .two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#inq label{display:grid;gap:8px;font:400 .72rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+#inq input,#inq select,#inq textarea{width:100%;background:#00000040;border:1px solid var(--line2);border-radius:12px;padding:13px 15px;color:var(--fg);font:300 16px/1.5 Sora,sans-serif;letter-spacing:0;text-transform:none;transition:border-color .2s,box-shadow .2s,background .2s}
+#inq input::placeholder,#inq textarea::placeholder{color:#5d6470}
+#inq input:hover,#inq select:hover,#inq textarea:hover{border-color:#ffffff28}
+#inq input:focus,#inq select:focus,#inq textarea:focus{outline:none;border-color:var(--ice);background:#00000060;box-shadow:0 0 0 4px #6fd6ff1f}
+#inq select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#inq textarea{min-height:130px;resize:vertical}
+#inq button:disabled{opacity:.6;cursor:wait;transform:none}
+.formfoot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:4px}
+.hp{position:absolute;left:-9999px;opacity:0;pointer-events:none}
+#inq-msg{font-size:.9rem;min-height:1.2em}
+#inq-msg.ok{color:var(--mint)}
+#inq-msg.err{color:#ff7b98}
+
+/* Footer */
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:clamp(40px,6vw,80px);overflow:hidden}
+.fgrid{display:grid;gap:32px;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));padding-top:56px;padding-bottom:24px}
+.fgrid p{color:var(--mute);font-size:.9rem;margin-top:16px;max-width:24em}
+.fgrid h4{font:500 .7rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.fgrid ul{list-style:none;display:grid;gap:10px;font-size:.92rem}
+.fgrid a{text-decoration:none;color:var(--mute);transition:color .2s}
+.fgrid a:hover{color:var(--fg)}
+.word{font-size:clamp(4rem,17vw,15rem);font-weight:700;letter-spacing:-.06em;line-height:.8;text-align:center;margin-top:24px;
+  background:linear-gradient(180deg,#ffffff14,#ffffff02 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;transform:translateY(12%)}
+.legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:18px;padding-bottom:22px;border-top:1px solid var(--line);font:400 .74rem/1.4 var(--mono);color:var(--dim)}
+@media (max-width:760px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+
+/* Loader / intro */
+#load{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.8,0,.15,1)}
+#load::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 40% at 50% 50%,#6fd6ff14,transparent 70%);animation:ldglow 2s ease-in-out infinite alternate}
+@keyframes ldglow{to{opacity:.4;transform:scale(1.1)}}
+#load.done{clip-path:inset(0 0 100% 0)}
+#load.gone{display:none}
+.ld{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;transition:opacity .5s,transform .8s cubic-bezier(.8,0,.15,1)}
+#load.done .ld{opacity:0;transform:translateY(-40px)}
+.ld-mark{display:grid;grid-template-columns:repeat(2,22px);gap:5px}
+.ld-mark i{width:22px;height:22px;border-radius:6px;background:var(--fg);opacity:0;transform:scale(.3) rotate(-30deg);animation:ldm .7s cubic-bezier(.2,1.4,.3,1) forwards}
+.ld-mark i:nth-child(2){background:var(--ice);animation-delay:.08s}.ld-mark i:nth-child(3){background:var(--vio);animation-delay:.16s}.ld-mark i:nth-child(4){animation-delay:.24s;--o:.35}
+@keyframes ldm{to{opacity:var(--o,1);transform:none}}
+.ld-word{display:flex;font-weight:600;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:.32em;padding-left:.32em;overflow:hidden}
+.ld-word span{display:inline-block;transform:translateY(110%);animation:ldw .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.3s + var(--i)*.05s)}
+@keyframes ldw{to{transform:none}}
+.ld-bar{width:220px;height:2px;border-radius:2px;background:#ffffff14;overflow:hidden}
+.ld-bar i{display:block;height:100%;width:100%;background:var(--grad);transform-origin:left;transform:scaleX(var(--p,0))}
+.ld-meta{display:flex;justify-content:space-between;width:220px;font:400 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ld-meta b{color:var(--fg);font-weight:400}
+
+/* Reveal */
+.js .rv{opacity:0;transform:translateY(32px);filter:blur(8px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.on{filter:none}
+.js .marquee{opacity:0;transition:opacity 1.2s .5s}.ready .marquee{opacity:1}
+.js .top{opacity:0;transform:translateY(-16px);transition:opacity .9s var(--ease) .15s,transform .9s var(--ease) .15s}.ready .top{opacity:1;transform:none}
+.js .rv.on{opacity:1;transform:none}
+
+/* Responsive */
+@media (max-width:1020px){.term{transform:none}.chip.c1{left:12px}.chip.c2{right:12px}}
+@media (max-width:1100px){nav.main .link{display:none}}
+@media (max-width:760px){
+  :root{--pad:18px}
+  .top{top:10px}
+  .top .bar{height:56px;padding:0 8px 0 16px}
+  .hero .row .btn{flex:1 1 auto}
+  .fx-body{grid-template-columns:minmax(0,1fr);min-height:0}
+  .fx-side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px;gap:6px;scrollbar-width:none}
+  .fx-side::-webkit-scrollbar{display:none}
+  .fx-side small{display:none}
+  .fx-side button{width:auto;flex:none;border-color:var(--line)}
+  .fx-side button em{display:none}
+  .fx-main{padding:18px}
+  .fx-files{grid-template-columns:minmax(0,1fr)}
+  .fx-foot span:last-child{display:none}
+  .pi{padding:14px 14px;margin:0 4px;gap:12px}
+  .pgroup{padding-left:18px;padding-right:18px}
+  .faq details p{padding-right:4px}
+  .chip{display:none}
+}
+@media (max-width:560px){
+  .pi{grid-template-columns:22px minmax(0,1fr);row-gap:6px}.pi b{grid-column:2;text-align:left}.pi b i{display:inline;margin-left:6px}
+  .term{font-size:.72rem}.term pre{min-height:220px;padding:16px 16px 20px}
+}
+@media (max-width:430px){.top .btn:not(.ghost){display:none}.brand{letter-spacing:.2em}}
+@media (max-width:430px){.top .bar{gap:8px;padding:0 6px 0 14px}.brand{letter-spacing:.14em;font-size:.86rem;gap:10px}.lang{margin-left:0}.lang button{padding:7px 8px}nav.main .btn.ghost{padding:10px 13px}nav.main .btn.ghost .ar{display:none}}
+@media (max-width:760px){h1{font-size:min(2.6rem,9vw)}}
+@media (prefers-reduced-motion:reduce){
+  #load{display:none}html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .mq{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="load" aria-hidden="true"><div class="ld"><div class="ld-mark"><i></i><i></i><i></i><i></i></div><div class="ld-word"><span style="--i:0">T</span><span style="--i:1">A</span><span style="--i:2">L</span><span style="--i:3">U</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">C</span><span style="--i:7">H</span></div><div><div class="ld-bar"><i id="ld-bar"></i></div><div class="ld-meta" style="margin-top:12px"><span data-i="ld">Paide · Arvutiabi</span><b id="ld-n">000</b></div></div></div></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="bgwrap" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div></div>
+
+<header class="top" id="top">
+  <div class="bar">
+    <a class="brand" href="#" aria-label="Talutech avaleht" data-ia="aria-label:home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TALUTECH</a>
+    <nav class="main" aria-label="Peamenüü" data-ia="aria-label:navLabel">
+      <a class="link" href="#oskused" data-i="nServices">Teenused</a>
+      <a class="link" href="#protsess" data-i="nProcess">Protsess</a>
+      <a class="link" href="#hinnad" data-i="nPrices">Hinnad</a>
+      <a class="link" href="#kkk" data-i="nFaq">KKK</a>
+      <a class="link" href="#kontakt" data-i="nContact">Kontakt</a>
+      <div class="lang" role="group" aria-label="Keel / Language"><button type="button" data-l="et" aria-pressed="true">ET</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+      <a class="btn ghost sm" href="https://portfolio.talutech.ee" data-i="nPortfolio">Portfoolio <span class="ar">↗</span></a>
+      <a class="btn sm" href="#kontakt" data-i="navCta">Võta ühendust</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <span class="pill rv"><span class="live" aria-hidden="true"></span><span data-i="pill">Arvutiabi, veeb ja tarkvara · Paide</span></span>
+      <h1 class="rv" style="--d:.08s"><span id="hq">Arvuti jukerdab?</span><br><span class="grad" data-i="h1b">Teeme korda.</span></h1>
+      <p class="lead rv" style="--d:.16s" data-i="heroLead">Arvutite hooldus, remont, veebilehed ja tarkvara Paides. Vajadusel tuleme kohale. Hind on selge enne, kui tööga alustame.</p>
+      <div class="row rv" style="--d:.24s">
+        <a class="btn" href="tel:+37254440406" data-i="callNow">Helista kohe <span class="ar">→</span></a>
+        <a class="btn ghost" href="#hinnad" data-i="seePrices">Vaata hindu</a>
+        <a class="btn ghost" href="https://portfolio.talutech.ee" data-i="seeWork">Vaata meie töid <span class="ar">↗</span></a>
+      </div>
+      <div class="contactline rv" style="--d:.32s"><a href="tel:+37254440406">+372 5444 0406</a><a href="mailto:info@talutech.ee">info@talutech.ee</a><span>Jaama 15, Paide</span></div>
+    </div>
+    <div class="stage rv" style="--d:.2s" aria-hidden="true">
+      <div class="card term">
+        <div class="winbar"><div class="dots"><i></i><i></i><i></i></div><div class="path" data-i="termPath">talutech:/<b>diagnostika</b></div></div>
+        <pre id="term"></pre>
+      </div>
+      <div class="chip c1"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><small data-i="chip1">Temperatuur</small><b>91°C → 58°C</b></div></div>
+      <div class="chip c2"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><small data-i="chip2a">Viirusetõrje</small><b data-i="chip2b">Kaitstud</b></div></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="mq" id="mq"></div></div>
+
+  <div class="wrap" style="padding-top:clamp(40px,5vw,64px)">
+    <div class="perks">
+      <div class="card perk spot rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><b data-i="p1b">Paides, Jaama 15</b><span data-i="p1s">Too arvuti kohale või helista enne.</span></div>
+      <div class="card perk spot rv" style="--d:.08s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v5h-2"/><path d="M3 13h18M3 13v5h2"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/></svg></div><b data-i="p2b">Tuleme kohale</b><span data-i="p2s">Väljakutse koju või kontorisse.</span></div>
+      <div class="card perk spot rv" style="--d:.16s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></div><b data-i="p3b">Hind enne tööd</b><span data-i="p3s">Remondi hinna ütleme enne, kui alustame.</span></div>
+      <div class="card perk spot rv" style="--d:.24s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></div><b data-i="p4b">Üks kontakt</b><span data-i="p4s">Arvutid, veeb ja tarkvara ühest kohast.</span></div>
+    </div>
+  </div>
+
+  <section id="oskused" class="wrap">
+    <div class="head rv"><div><span class="label" data-i="s1l"><b>01</b> Teenused ja oskused</span><h2 data-i="s1h">Mida me oskame</h2></div><p class="lead" data-i="s1p">Ava kaust ja vaata, mida iga valdkonna all pakume. Kuus valdkonda, üks kontakt.</p></div>
+    <div class="card fx rv" id="fx">
+      <div class="winbar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="path" id="fx-path">talutech:/oskused/</div></div>
+      <div class="fx-body">
+        <div class="fx-side" role="tablist" aria-label="Valdkonnad" data-ia="aria-label:fxAreas" id="fx-side"><small data-i="folders">Kaustad</small></div>
+        <div class="fx-main" role="tabpanel" id="fx-main" aria-live="polite"></div>
+      </div>
+      <div class="fx-foot"><span id="fx-foot"></span><span data-i="fxHint">↑↓ liigu kaustade vahel</span></div>
+    </div>
+  </section>
+
+  <section id="protsess" class="wrap">
+    <div class="head rv"><div><span class="label" data-i="s2l"><b>02</b> Protsess</span><h2 data-i="s2h">Kuidas remont käib</h2></div><p class="lead" data-i="s2p">Lihtne ja läbipaistev: enne remonti tead, mis on viga ja mis see maksab.</p></div>
+    <ol class="steps">
+      <li class="card spot rv"><div class="n"></div><h3 data-i="st1h">Kirjelda muret</h3><p data-i="st1p">Helista või kirjuta meile.</p></li>
+      <li class="card spot rv" style="--d:.08s"><div class="n"></div><h3 data-i="st2h">Diagnostika</h3><p data-i="st2p">Selgitame välja, mis on viga.</p></li>
+      <li class="card spot rv" style="--d:.16s"><div class="n"></div><h3 data-i="st3h">Remont</h3><p data-i="st3p">Kui hind sobib, teeme korda.</p></li>
+      <li class="card spot rv" style="--d:.24s"><div class="n"></div><h3 data-i="st4h">Arvuti tagasi</h3><p data-i="st4p">Saad töökorras arvuti kätte.</p></li>
+    </ol>
+  </section>
+
+  <section id="hinnad" class="wrap">
+    <div class="head rv"><div><span class="label" data-i="s3l"><b>03</b> Hinnad</span><h2 data-i="s3h">Hinnakiri</h2></div><p class="lead" data-i="s3p">Märgi teenused, mida vajad, ja näed kohe orienteeruvat hinda.</p></div>
+    <div class="split">
+      <div class="card plist rv" id="calc">
+        <div class="pgroup" data-i="g1">Arvutiremont ja hooldus</div>
+        <div class="pi"><span class="dot" aria-hidden="true"></span><div><strong data-i="pr1">Diagnostika</strong><small data-i="pr1d">Vea põhjuse otsimine. Remonti tellides arvestatakse remondi hinna sisse.</small></div><b><em data-i="from">alates</em>15 €</b></div>
+        <label class="pi"><input type="checkbox" value="35" data-name="Puhastus ja termopasta" data-en="Cleaning and thermal paste"><div><strong data-i="pr2">Puhastus ja termopasta</strong><small data-i="pr2d">Tolmu eemaldus, jahutuse puhastus, uus termopasta ja temperatuuri kontroll.</small></div><b><em data-i="from">alates</em>35 €</b></label>
+        <label class="pi"><input type="checkbox" value="15" data-name="SSD või RAM-i paigaldus" data-en="SSD or RAM installation"><div><strong data-i="pr3">SSD või RAM-i paigaldus</strong><small data-i="pr3d">Paigaldus ja kontroll. Detaili hind lisandub.</small></div><b>15 €<i data-i="plusPart">+ detail</i></b></label>
+        <label class="pi"><input type="checkbox" value="30" data-name="Viiruste eemaldus" data-en="Virus removal"><div><strong data-i="pr4">Viiruste eemaldus</strong><small data-i="pr4d">Pahavara eemaldus, brauseri puhastus ja kaitse seadistamine.</small></div><b><em data-i="from">alates</em>30 €</b></label>
+        <label class="pi"><input type="checkbox" value="40" data-name="Operatsioonisüsteemi paigaldus" data-en="Operating system installation"><div><strong data-i="pr5">Operatsioonisüsteemi paigaldus</strong><small data-i="pr5d">Süsteem, draiverid ja uuendused. Paigaldame kliendi litsentsiga.</small></div><b><em data-i="from">alates</em>40 €</b></label>
+        <div class="pgroup" data-i="g2">Kohapeal</div>
+        <label class="pi"><input type="checkbox" value="25" data-name="Väljakutse" data-en="Call-out"><div><strong data-i="pr6">Väljakutse</strong><small data-i="pr6d">Tuleme kohale ja vaatame mure üle. Hind sõltub asukohast.</small></div><b><em data-i="from">alates</em>25 €</b></label>
+        <div class="pgroup" data-i="g3">Veeb ja tarkvara</div>
+        <div class="pi"><span class="dot" aria-hidden="true"></span><div><strong data-i="pr7">Veebileht</strong><small data-i="pr7d">Kujundus ja ehitus, mis sobib nii telefoni kui arvutisse. Hind sõltub lehtede arvust ja funktsioonidest.</small></div><b><em data-i="from">alates</em>150 €</b></div>
+        <div class="pi"><span class="dot" aria-hidden="true"></span><div><strong data-i="pr8">Tarkvara ja erilahendused</strong><small data-i="pr8d">Rakendused, automatiseerimine ja liidestused. Hinna paneme paika pärast vestlust.</small></div><b data-i="byAgree">kokkuleppel</b></div>
+      </div>
+      <aside class="card sum rv" style="--d:.1s" aria-label="Sinu valik" data-ia="aria-label:yourSel">
+        <span class="label" data-i="yourSel">Sinu valik</span>
+        <p class="muted" style="font-size:.9rem" data-i="sumSub">Orienteeruv hind valitud teenustele</p>
+        <ul id="sum-list"><li class="empty">Vali hinnakirjast teenused.</li></ul>
+        <output aria-live="polite">alates 0 €</output>
+        <a class="btn" href="#kontakt" id="sum-btn" data-i="sumBtn">Küsi pakkumist <span class="ar">→</span></a>
+        <ul class="terms">
+          <li data-i="t1">Detailide hind lisandub.</li>
+          <li data-i="t2">Lõpliku hinna ütleme pärast ülevaatust.</li>
+          <li data-i="t3">Diagnostika tasu arvestatakse remondi hinna sisse.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="kkk" class="wrap">
+    <div class="faq-grid">
+      <div class="faq-side rv">
+        <span class="label" data-i="s4l"><b>04</b> KKK</span><h2 data-i="s4h">Korduma kippuvad küsimused</h2>
+        <p class="lead" style="margin-top:18px" data-i="s4p">Ei leidnud vastust? Helista või kirjuta, aitame hea meelega.</p>
+        <div class="row" style="margin-top:28px"><a class="btn" href="#kontakt" data-i="askUs">Küsi meilt <span class="ar">→</span></a><a class="btn ghost" href="tel:+37254440406">+372 5444 0406</a></div>
+      </div>
+      <div class="faq rv" style="--d:.1s">
+        <details><summary data-i="q1">Kas diagnostika on tasuline?</summary><p data-i="a1">Diagnostika maksab alates 15 €. Kui otsustad remondi tellida, arvestame diagnostika tasu remondi hinna sisse.</p></details>
+        <details><summary data-i="q2">Kas tulete ka kohale?</summary><p data-i="a2">Jah. Väljakutse maksab alates 25 € ja hind sõltub asukohast ning kaugusest. Kohapeal tehtav töö ja varuosad lisanduvad.</p></details>
+        <details><summary data-i="q3">Kas varuosad on hinna sees?</summary><p data-i="a3">Ei. Hinnakirja hinnad on töö eest. Kui on vaja uut SSD-d, mälu või muud detaili, lepime selle hinna enne kokku.</p></details>
+        <details><summary data-i="q4">Kas Windowsi litsents tuleb teilt?</summary><p data-i="a4">Operatsioonisüsteem paigaldatakse kliendi litsentsiga. Vajadusel aitame litsentsi valida.</p></details>
+        <details><summary data-i="q5">Kui palju veebileht maksab?</summary><p data-i="a5">Veebileht algab 150 €-st. Lõplik hind sõltub lehtede arvust, funktsioonidest ja sellest, kas tekstid ja pildid on olemas. Varasemaid töid näed <a href="https://portfolio.talutech.ee">portfoolios</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:0">
+    <div class="card cta rv">
+      <div>
+        <span class="label" data-i="s5l"><b>05</b> Portfoolio</span>
+        <h2 data-i="s5h">Vaata, mida <span class="grad">oleme teinud</span></h2>
+        <p class="lead" data-i="s5p">Veebilehed, rakendused ja IT-lahendused, mis on päriselt kasutusel.</p>
+      </div>
+      <a class="btn" href="https://portfolio.talutech.ee" data-i="openPf">Ava portfoolio <span class="ar">↗</span></a>
+    </div>
+  </section>
+
+  <section id="kontakt" class="wrap" style="padding-top:0">
+    <div class="contact">
+      <div class="rv">
+        <span class="label" data-i="s6l"><b>06</b> Kontakt</span>
+        <h2 data-i="s6h">Kirjelda muret, <span class="grad">leiame lahenduse</span></h2>
+        <p class="lead" style="margin-top:18px" data-i="s6p">Kirjuta vormi kaudu või helista. Vastame esimesel võimalusel.</p>
+        <div class="info">
+          <a href="tel:+37254440406"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><div><small data-i="iPhone">Telefon</small><span>+372 5444 0406</span></div><span class="go" aria-hidden="true">↗</span></a>
+          <a href="mailto:info@talutech.ee"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><div><small data-i="iEmail">E-post</small><span>info@talutech.ee</span></div><span class="go" aria-hidden="true">↗</span></a>
+          <div><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><small data-i="iAddr">Aadress</small><span>Jaama 15, Paide</span></div></div>
+        </div>
+      </div>
+      <form id="inq" class="card rv" style="--d:.1s">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="two">
+          <label><span data-i="fName">Sinu nimi</span>
+            <input type="text" name="name" placeholder="nt Mari Tamm" data-ia="placeholder:fNamePh" autocomplete="name" required>
+          </label>
+          <label><span data-i="fContact">Telefon või e-post</span>
+            <input type="text" name="contact" placeholder="+372 ... või nimi@mail.ee" data-ia="placeholder:fContactPh" required>
+          </label>
+        </div>
+        <label><span data-i="fHelp">Millega saame aidata?</span>
+          <select name="service">
+            <option value="Arvutiremont" data-i="o1">Arvutiremont / hooldus</option>
+            <option value="Veebileht" data-i="o2">Veebileht</option>
+            <option value="Tarkvara" data-i="o3">Tarkvaraarendus / erilahendus</option>
+            <option value="Väljakutse" data-i="o4">Väljakutse kohale</option>
+          </select>
+        </label>
+        <label><span data-i="fMsg">Kirjelda muret või soovi</span>
+          <textarea name="message" data-ia="placeholder:fMsgPh" placeholder="Kirjuta lühidalt, mis seadmega tegu või millist lahendust otsid..." required></textarea>
+        </label>
+        <div class="formfoot">
+          <button type="submit" class="btn" id="inq-btn">Saada päring</button>
+          <div id="inq-msg" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap fgrid">
+    <div>
+      <a class="brand" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TALUTECH</a>
+      <p data-i="fAbout">Arvutite hooldus, remont, veebilehed ja tarkvara Paides.</p>
+    </div>
+    <div>
+      <h4 data-i="fPages">Leht</h4>
+      <ul><li><a href="#oskused" data-i="nServices">Teenused</a></li><li><a href="#hinnad" data-i="nPrices">Hinnad</a></li><li><a href="#kkk" data-i="nFaq">KKK</a></li><li><a href="https://portfolio.talutech.ee" data-i="fPf">Portfoolio ↗</a></li></ul>
+    </div>
+    <div>
+      <h4 data-i="nContact">Kontakt</h4>
+      <ul><li><a href="tel:+37254440406">+372 5444 0406</a></li><li><a href="mailto:info@talutech.ee">info@talutech.ee</a></li><li><span class="muted">Jaama 15, Paide</span></li></ul>
+    </div>
+  </div>
+  <div class="wrap legal"><span>© 2026 Talutech</span><a href="#" style="text-decoration:none" data-i="toTop">Tagasi üles ↑</a></div>
+  <div class="word" aria-hidden="true">TALUTECH</div>
+</footer>
+
+<script>
+/* ---------- Keel / Language ---------- */
+const ET={
+ docTitle:'Talutech – arvutiabi Paides',from:'alates',empty:'Vali hinnakirjast teenused.',
+ fxRoot:'oskused',fxFoot:(a,b,c)=>a+' faili · '+b+' kausta · kokku '+c+' oskust',
+ sending:'Saadan...',send:'Saada päring',sent:'Päring saadetud! Vastame esimesel võimalusel.',failed:'Saatmine ebaõnnestus',err:'Midagi läks valesti, palun helista +372 5444 0406.',want:'Soovin: ',
+ hq:['Arvuti jukerdab?','Veebileht aegunud?','Käsitöö võtab aega?','WiFi ei levi?','Server maas?','Vaja uut äppi?','Printer streigib?'],
+ mq:['Arvutiremont','Veebilehed','Tarkvaraarendus','Hooldus','Diagnostika','SSD paigaldus','Viiruste eemaldus','WiFi ja võrgud','Serverid','Automatiseerimine','Väljakutsed'],
+ tl:[['<b>$</b> ','<u>talutech diagnoos --arvuti</u>'],['','> Protsessor .......... <i>OK</i>'],['','> Mälu (16 GB) ........ <i>OK</i>'],['','> Ketas: SSD tervis ... <i>92%</i>'],['','> Jahutus ............. <b>tolmune</b>'],['','> Puhastan ja vahetan termopasta...'],['','> Temperatuur: 91°C → <i>58°C</i>'],['','<i>✓ Kõik korras. Arvuti on valmis.</i>']]
+};
+const EN={
+ docTitle:'Talutech – computer help in Paide',from:'from',empty:'Pick services from the price list.',
+ fxRoot:'skills',fxFoot:(a,b,c)=>a+' files · '+b+' folders · '+c+' skills in total',
+ sending:'Sending...',send:'Send request',sent:'Request sent! We will reply as soon as we can.',failed:'Sending failed. Please call +372 5444 0406.',err:'Something went wrong, please call +372 5444 0406.',want:'I need: ',
+ hq:['Computer acting up?','Website outdated?','Too much manual work?','No WiFi signal?','Server down?','Need a new app?','Printer on strike?'],
+ mq:['Computer repair','Websites','Software development','Maintenance','Diagnostics','SSD installation','Virus removal','WiFi and networks','Servers','Automation','Call-outs'],
+ tl:[['<b>$</b> ','<u>talutech diagnose --computer</u>'],['','> CPU ................ <i>OK</i>'],['','> Memory (16 GB) ..... <i>OK</i>'],['','> Disk: SSD health ... <i>92%</i>'],['','> Cooling ............ <b>dusty</b>'],['','> Cleaning, replacing thermal paste...'],['','> Temperature: 91°C → <i>58°C</i>'],['','<i>✓ All good. The computer is ready.</i>']],
+ metaDesc:'Computer maintenance, repair, websites and software in Paide. We can come to you if needed.',
+ ld:'Paide · Computer help',home:'Talutech home',navLabel:'Main menu',
+ nServices:'Services',nProcess:'Process',nPrices:'Prices',nFaq:'FAQ',nContact:'Contact',nPortfolio:'Portfolio <span class="ar">↗</span>',navCta:'Contact us',
+ pill:'Computer help, web and software · Paide',h1b:'We fix it.',
+ heroLead:'Computer maintenance, repair, websites and software in Paide. We can come to you if needed. You know the price before we start the work.',
+ callNow:'Call now <span class="ar">→</span>',seePrices:'See prices',seeWork:'See our work <span class="ar">↗</span>',
+ termPath:'talutech:/<b>diagnostics</b>',chip1:'Temperature',chip2a:'Antivirus',chip2b:'Protected',
+ p1b:'In Paide, Jaama 15',p1s:'Bring your computer in or call ahead.',p2b:'We come to you',p2s:'Call-outs to your home or office.',
+ p3b:'Price before work',p3s:'We tell you the repair price before we start.',p4b:'One contact',p4s:'Computers, web and software from one place.',
+ s1l:'<b>01</b> Services and skills',s1h:'What we do',s1p:'Open a folder to see what we offer in each area. Six areas, one contact.',
+ fxAreas:'Areas',folders:'Folders',fxHint:'↑↓ move between folders',
+ s2l:'<b>02</b> Process',s2h:'How a repair works',s2p:'Simple and transparent: before the repair you know what is wrong and what it costs.',
+ st1h:'Describe the problem',st1p:'Call or write to us.',st2h:'Diagnostics',st2p:'We find out what is wrong.',
+ st3h:'Repair',st3p:'If the price suits you, we fix it.',st4h:'Computer back',st4p:'You get your computer back in working order.',
+ s3l:'<b>03</b> Prices',s3h:'Price list',s3p:'Tick the services you need and see an estimated price right away.',
+ g1:'Computer repair and maintenance',g2:'On site',g3:'Web and software',
+ pr1:'Diagnostics',pr1d:'Finding the cause of the fault. If you order the repair, it is included in the repair price.',
+ pr2:'Cleaning and thermal paste',pr2d:'Dust removal, cooling system cleaning, new thermal paste and a temperature check.',
+ pr3:'SSD or RAM installation',pr3d:'Installation and testing. The part is charged separately.',plusPart:'+ part',
+ pr4:'Virus removal',pr4d:'Malware removal, browser cleanup and protection setup.',
+ pr5:'Operating system installation',pr5d:'System, drivers and updates. Installed with the customer’s licence.',
+ pr6:'Call-out',pr6d:'We come to you and look at the problem. The price depends on the location.',
+ pr7:'Website',pr7d:'Design and build that works on both phones and computers. The price depends on the number of pages and features.',
+ pr8:'Software and custom solutions',pr8d:'Apps, automation and integrations. We set the price after a conversation.',byAgree:'by agreement',
+ yourSel:'Your selection',sumSub:'Estimated price for the selected services',sumBtn:'Request a quote <span class="ar">→</span>',
+ t1:'Parts are charged separately.',t2:'We give the final price after an inspection.',t3:'The diagnostics fee is included in the repair price.',
+ s4l:'<b>04</b> FAQ',s4h:'Frequently asked questions',s4p:'Didn’t find an answer? Call or write, we are happy to help.',askUs:'Ask us <span class="ar">→</span>',
+ q1:'Is diagnostics paid?',a1:'Diagnostics costs from 15 €. If you decide to order the repair, the diagnostics fee is included in the repair price.',
+ q2:'Do you come on site?',a2:'Yes. A call-out costs from 25 € and the price depends on the location and distance. On-site work and spare parts are extra.',
+ q3:'Are spare parts included in the price?',a3:'No. The price list covers labour. If you need a new SSD, memory or another part, we agree on its price beforehand.',
+ q4:'Do you provide the Windows licence?',a4:'The operating system is installed with the customer’s licence. We can help you choose a licence if needed.',
+ q5:'How much does a website cost?',a5:'Websites start from 150 €. The final price depends on the number of pages, the features and whether the texts and images are ready. You can see our previous work in the <a href="https://portfolio.talutech.ee">portfolio</a>.',
+ s5l:'<b>05</b> Portfolio',s5h:'See what <span class="grad">we have built</span>',s5p:'Websites, apps and IT solutions that are in real use.',openPf:'Open portfolio <span class="ar">↗</span>',
+ s6l:'<b>06</b> Contact',s6h:'Describe the problem, <span class="grad">we’ll find a solution</span>',s6p:'Write via the form or call. We will reply as soon as we can.',
+ iPhone:'Phone',iEmail:'Email',iAddr:'Address',
+ fName:'Your name',fNamePh:'e.g. John Smith',fContact:'Phone or email',fContactPh:'+372 ... or name@mail.com',fHelp:'How can we help?',
+ o1:'Computer repair / maintenance',o2:'Website',o3:'Software development / custom solution',o4:'On-site call-out',
+ fMsg:'Describe the problem or request',fMsgPh:'Briefly describe the device or the solution you are looking for...',
+ fAbout:'Computer maintenance, repair, websites and software in Paide.',fPages:'Site',fPf:'Portfolio ↗',toTop:'Back to top ↑'
+};
+const LS={get(){try{return localStorage.getItem('lang')}catch(e){return null}},set(v){try{localStorage.setItem('lang',v)}catch(e){}}};
+const qp=new URLSearchParams(location.search).get('lang');
+let lang=qp==='en'||qp==='et'?qp:(LS.get()==='en'?'en':'et');
+document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;if(!(k in ET))ET[k]=e.innerHTML});
+document.querySelectorAll('[data-ia]').forEach(e=>e.dataset.ia.split(';').forEach(p=>{const[a,k]=p.split(':');if(!(k in ET))ET[k]=e.getAttribute(a)}));
+const t=k=>(lang==='en'?EN:ET)[k];
+
+const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h;
+function size(){const d=Math.min(devicePixelRatio,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}
+function draw(t){
+  x.clearRect(0,0,w,h);x.globalCompositeOperation='lighter';
+  const s=scrollY*.002,T=t*.0004,cx=w<760?.75:.68;
+  for(let i=0;i<46;i++){
+    const k=i/46;x.beginPath();
+    for(let y=-20;y<=h+20;y+=16){
+      const p=y/h,spread=18+130*Math.abs(Math.sin(p*2.4+s+T*.5));
+      const px=w*(cx+.26*Math.sin(p*3+s+T))+(k-.5)*spread*2+Math.sin(p*9+i*.3+T*2)*9;
+      y<0?x.moveTo(px,y):x.lineTo(px,y);
+    }
+    x.strokeStyle=`hsla(${190+k*70},95%,65%,.085)`;x.stroke();
+  }
+  if(!still)requestAnimationFrame(draw);
+}
+size();draw(0);
+const TB=document.getElementById('top');
+const onScroll=()=>TB.classList.toggle('scrolled',scrollY>8);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+const FX=[
+ {c:'#6fd6ff',
+  et:{id:'arvutid',name:'Arvutiremont',d:'Laua- ja sülearvutite hooldus ning parandus.',f:[
+   ['diagnostika','Vea põhjuse otsimine riist- ja tarkvaras.'],
+   ['puhastus','Tolmu eemaldus, termopasta ja jahutuse kontroll.'],
+   ['uuendused','SSD ja RAM-i paigaldus, vanale arvutile uus hoog.'],
+   ['viirused','Pahavara eemaldus ja kaitse seadistamine.'],
+   ['süsteem','Windowsi paigaldus, draiverid ja uuendused.'],
+   ['andmed','Failide varundus ja ülekanne uude arvutisse.']]},
+  en:{id:'computers',name:'Computer repair',d:'Desktop and laptop maintenance and repair.',f:[
+   ['diagnostics','Finding the cause of the fault in hardware and software.'],
+   ['cleaning','Dust removal, thermal paste and a cooling check.'],
+   ['upgrades','SSD and RAM installation, new life for an old computer.'],
+   ['viruses','Malware removal and protection setup.'],
+   ['system','Windows installation, drivers and updates.'],
+   ['data','File backup and transfer to a new computer.']]}},
+ {c:'#b7a6ff',
+  et:{id:'veeb',name:'Veebilehed',d:'Kiired ja kaasaegsed kodulehed.',f:[
+   ['kujundus','Lehe ilme, mis sobib telefoni ja arvutisse.'],
+   ['koduleht','Ettevõtte või isikliku lehe ehitus.'],
+   ['domeen','Domeen, majutus ja e-posti seadistus.'],
+   ['nähtavus',"Google'i otsingu põhitõed ja kiirus."],
+   ['hooldus','Uuendused, varundus ja sisu muutmine.']]},
+  en:{id:'web',name:'Websites',d:'Fast and modern websites.',f:[
+   ['design','A look that works on phones and computers.'],
+   ['website','Building a business or personal website.'],
+   ['domain','Domain, hosting and email setup.'],
+   ['visibility','Google search basics and speed.'],
+   ['maintenance','Updates, backups and content changes.']]}},
+ {c:'#ff9a70',
+  et:{id:'tarkvara',name:'Tarkvara',d:'Eritellimusel programmid ja rakendused.',f:[
+   ['veebirakendus','Sisevõrgu tööriistad, broneerimised, haldusliidesed.'],
+   ['automatiseerimine','Korduvad käsitööd skriptiks ja automaatikaks.'],
+   ['andmebaasid','Andmete hoidmine, aruanded ja tabelid.'],
+   ['liidestused','Süsteemide ühendamine API-de kaudu.'],
+   ['tehisaru','AI-abilised ja nutikad töövood.']]},
+  en:{id:'software',name:'Software',d:'Custom-built programs and applications.',f:[
+   ['webapp','Internal tools, booking systems, admin panels.'],
+   ['automation','Repetitive manual work turned into scripts and automation.'],
+   ['databases','Data storage, reports and spreadsheets.'],
+   ['integrations','Connecting systems through APIs.'],
+   ['ai','AI assistants and smart workflows.']]}},
+ {c:'#58d6c9',
+  et:{id:'vork',name:'Võrk ja WiFi',d:'Kodu ja väikekontori võrgud.',f:[
+   ['ruuter','Ruuteri ja WiFi seadistus ning turvamine.'],
+   ['levi','Nõrga leviga kohtade parandus, võrgulaiendid.'],
+   ['printerid','Printerite ja jagatud seadmete ühendamine.']]},
+  en:{id:'network',name:'Network and WiFi',d:'Home and small office networks.',f:[
+   ['router','Router and WiFi setup and security.'],
+   ['coverage','Fixing weak-signal spots, range extenders.'],
+   ['printers','Connecting printers and shared devices.']]}},
+ {c:'#ffd166',
+  et:{id:'serverid',name:'Serverid',d:'Majutus ja taristu, mis püsib püsti.',f:[
+   ['linux','Linux serverite seadistus ja haldus.'],
+   ['ssl','HTTPS sertifikaadid ja turvaline ühendus.'],
+   ['varundus','Automaatsed varukoopiad ja taastamine.'],
+   ['jälgimine','Teavitused, kui midagi maha kukub.']]},
+  en:{id:'servers',name:'Servers',d:'Hosting and infrastructure that stays up.',f:[
+   ['linux','Linux server setup and administration.'],
+   ['ssl','HTTPS certificates and secure connections.'],
+   ['backups','Automatic backups and restoring.'],
+   ['monitoring','Alerts when something goes down.']]}},
+ {c:'#ff7b98',
+  et:{id:'kohapeal',name:'Väljakutsed',d:'Tuleme kohale ja lahendame sinu juures.',f:[
+   ['kodus','Arvuti, printeri ja WiFi mured kohapeal.'],
+   ['kontoris','Töökohtade seadistus ja tehnikatugi.'],
+   ['nõustamine','Abi uue tehnika valimisel ja ostmisel.']]},
+  en:{id:'onsite',name:'Call-outs',d:'We come to you and solve it on site.',f:[
+   ['home','Computer, printer and WiFi problems at your place.'],
+   ['office','Workstation setup and tech support.'],
+   ['advice','Help choosing and buying new equipment.']]}}
+];
+const fxSide=document.getElementById('fx-side'),fxMain=document.getElementById('fx-main'),fxPath=document.getElementById('fx-path'),fxFoot=document.getElementById('fx-foot');
+const fxTotal=FX.reduce((a,k)=>a+k.et.f.length,0);
+let fxCur=0;
+function fxOpen(i,focus){
+  fxCur=i;const k=FX[i][lang];
+  fxSide.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+  if(focus)fxSide.querySelectorAll('button')[i].focus();
+  fxPath.innerHTML='talutech:/'+t('fxRoot')+'/<b>'+k.id+'/</b>';
+  fxMain.innerHTML='<div class="fx-head"><span class="fold" style="--c:'+FX[i].c+'"></span><div><h3>'+k.name+'</h3><p>'+k.d+'</p></div></div><ul class="fx-files">'+k.f.map(([n,d])=>'<li><span class="file" data-ext="TXT" style="--c:'+FX[i].c+'"></span><div><b>'+n+'.txt</b><span>'+d+'</span></div></li>').join('')+'</ul>';
+  fxFoot.textContent=t('fxFoot')(k.f.length,FX.length,fxTotal);
+}
+function fxBuild(){
+  fxSide.querySelectorAll('button').forEach(b=>b.remove());
+  FX.forEach((f,i)=>{const k=f[lang],b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML='<span class="fold" style="--c:'+f.c+'"></span><span>'+k.name+'</span><em>'+k.f.length+'</em>';b.onclick=()=>fxOpen(i);fxSide.append(b)});
+  fxOpen(fxCur);
+}
+fxSide.addEventListener('keydown',e=>{const bs=[...fxSide.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(i<0)return;let n=-1;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%bs.length;if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i-1+bs.length)%bs.length;if(n>=0){e.preventDefault();fxOpen(n,true)}});
+const TM=document.getElementById('term');
+if(TM){
+ const html=n=>t('tl').slice(0,n).map(l=>l.join('')).join('\n');
+ if(still){TM.innerHTML=html(99);document.addEventListener('langchange',()=>{TM.innerHTML=html(99)})}else{let n=0;const step=()=>{const L=t('tl').length;n++;TM.innerHTML=html(n)+'\n<span class="cur"></span>';setTimeout(n<L?step:()=>{n=0;step()},n<L?650:4200)};setTimeout(step,2600)}}
+const K=document.getElementById('calc'),SL=document.getElementById('sum-list'),SO=document.querySelector('.sum output');
+let est='';
+function recalc(){
+  let s=0;const items=[];
+  K.querySelectorAll(':checked').forEach(i=>{s+=+i.value;items.push([lang==='en'?i.dataset.en:i.dataset.name,+i.value])});
+  SO.textContent=t('from')+' '+s+' €';
+  SL.innerHTML=items.length?items.map(([n,v])=>`<li><span>${n}</span>${v} €</li>`).join(''):'<li class="empty">'+t('empty')+'</li>';
+  est=s>0?`${t('from')} ${s} € (${items.map(i=>i[0]).join(', ')})`:'';
+}
+K.addEventListener('change',recalc);
+document.getElementById('sum-btn').addEventListener('click',()=>{
+  const sel=document.querySelector('#inq select'),ta=document.querySelector('#inq textarea'),chk=[...K.querySelectorAll(':checked')],names=chk.map(i=>i.dataset.name),shown=chk.map(i=>lang==='en'?i.dataset.en:i.dataset.name);
+  if(names.length){sel.value=names.length===1&&names[0]==='Väljakutse'?'Väljakutse':'Arvutiremont';if(!ta.value.trim())ta.value=t('want')+shown.join(', ')+'. ';}
+  setTimeout(()=>document.querySelector('#inq input[name=name]').focus({preventScroll:true}),600);
+});
+const F=document.getElementById('inq'),FM=document.getElementById('inq-msg'),FB=document.getElementById('inq-btn');
+F.addEventListener('submit',async e=>{
+  e.preventDefault();
+  FM.className='';FM.textContent='';
+  FB.disabled=true;FB.textContent=t('sending');
+  const d=Object.fromEntries(new FormData(F));
+  d.estimate=est;
+  try{
+    const r=await fetch('/api/public/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+    const res=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error((lang==='et'&&res.error)||t('failed'));
+    F.reset();
+    FM.className='ok';
+    FM.textContent=t('sent');
+  }catch(err){
+    FM.className='err';
+    FM.textContent=err.message||t('err');
+  }finally{
+    FB.disabled=false;FB.textContent=t('send');
+  }
+});
+const HQ=document.getElementById('hq');
+function fitHQ(){if(!HQ)return;HQ.style.fontSize='';const avail=HQ.parentElement.clientWidth,need=HQ.scrollWidth;if(need>avail)HQ.style.fontSize=(Math.floor(avail/need*1000)/1000)+'em'}
+addEventListener('resize',fitHQ);if(document.fonts)document.fonts.ready.then(fitHQ);
+let hi=0;
+if(!still&&HQ)setInterval(()=>{HQ.classList.add('out');setTimeout(()=>{const Q=t('hq');hi=(hi+1)%Q.length;HQ.textContent=Q[hi];fitHQ();HQ.classList.remove('out')},380)},3200);
+if('scrollRestoration'in history)history.scrollRestoration='manual';
+const navEntry=performance.getEntriesByType?.('navigation')?.[0];
+if(navEntry?.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(!location.hash){
+  const toTop=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
+  toTop();
+  addEventListener('load',()=>setTimeout(toTop,0));
+}
+addEventListener('resize',()=>{size();if(still)draw(0)});
+const LD=document.getElementById('load'),root=document.documentElement;
+const useIO=!still&&'IntersectionObserver'in window;
+let io=null;
+if(useIO){root.classList.add('js');io=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting){v.target.classList.add('on');io.unobserve(v.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});}
+const start=()=>{root.classList.add('ready');if(io)document.querySelectorAll('.rv').forEach(s=>io.observe(s));else document.querySelectorAll('.rv').forEach(s=>s.classList.add('on'))};
+if(still||!LD){LD&&LD.classList.add('gone');start()}
+else{
+  const N=document.getElementById('ld-n'),B=document.getElementById('ld-bar'),t0=performance.now(),dur=1500,ease=t=>1-Math.pow(1-t,3);
+  let fin=false;
+  const finish=()=>{if(fin)return;fin=true;LD.classList.add('done');setTimeout(start,250);setTimeout(()=>LD.classList.add('gone'),1100)};
+  (function tick(t){const p=Math.min(1,(t-t0)/dur),e=ease(p);N.textContent=String(Math.round(e*100)).padStart(3,'0');B.style.setProperty('--p',e);if(p<1)requestAnimationFrame(tick);else setTimeout(finish,200)})(t0);
+  setTimeout(finish,4000);
+}
+
+const MQ=document.getElementById('mq');
+function mqBuild(){if(!MQ)return;const g='<div class="grp">'+t('mq').map(s=>`<span>${s}</span>`).join('')+'</div>';MQ.innerHTML=g+g;}
+if(matchMedia('(hover:hover)').matches)document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.spot');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+
+function applyLang(){
+  const D=lang==='en'?EN:ET;
+  root.lang=lang;document.title=D.docTitle;
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=D[e.dataset.i];if(v!=null)e.innerHTML=v});
+  document.querySelectorAll('[data-ia]').forEach(e=>e.dataset.ia.split(';').forEach(p=>{const[a,k]=p.split(':');const v=D[k];if(v!=null)e.setAttribute(a,v)}));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  if(!FB.disabled)FB.textContent=D.send;
+  FM.textContent='';FM.className='';
+  fxBuild();recalc();mqBuild();
+  if(HQ){hi=0;HQ.textContent=D.hq[0];fitHQ()}
+  document.dispatchEvent(new Event('langchange'));
+}
+document.querySelector('.lang').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;
+  lang=b.dataset.l;LS.set(lang);
+  if(qp){const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)}
+  applyLang();
+});
+applyLang();
+</script>
+</body>
+</html>

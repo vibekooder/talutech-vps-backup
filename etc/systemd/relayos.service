@@ -1,0 +1,20 @@
+[Unit]
+Description=RelayOS web app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=relayos
+WorkingDirectory=/opt/relayos
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/relayos/node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/relayos/.next
+
+[Install]
+WantedBy=multi-user.target

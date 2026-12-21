@@ -1,0 +1,20 @@
+[
+  {
+    "key": "vip",
+    "name": "VIP",
+    "description": "VIP roll ja ligipääs VIP kanalitele",
+    "price_id": "price_xxxxxxxxxxxxxxxx",
+    "mode": "payment",
+    "role": "VIP",
+    "emoji": "💎"
+  },
+  {
+    "key": "premium",
+    "name": "Premium (kuutellimus)",
+    "description": "Premium roll seni, kuni tellimus on aktiivne",
+    "price_id": "price_yyyyyyyyyyyyyyyy",
+    "mode": "subscription",
+    "role": "Premium",
+    "emoji": "⭐"
+  }
+]

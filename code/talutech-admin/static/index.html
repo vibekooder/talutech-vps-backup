@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Talutech Admin – juhtpaneel</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/style.css?v=cs1221-nx1">
+</head>
+<body>
+  <canvas id="c" aria-hidden="true"></canvas>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="brand-head">
+        <div class="talu-mark" aria-hidden="true"><i>T</i><i>A</i><i>L</i><i>U</i></div>
+        <div>
+          <div class="brand-word">TALUTECH</div>
+          <div class="brand-sub">admin.talutech.ee</div>
+        </div>
+      </div>
+      <div class="accent-bar" aria-hidden="true"></div>
+      <h1>Juhtpaneel</h1>
+      <p class="muted">Rahaasjad, väljakutsed, projektid ja tehnikud ühes kohas.</p>
+      <form id="login-form">
+        <label>Kasutajanimi
+          <input type="text" name="username" value="admin" autocomplete="username" required>
+        </label>
+        <label>Parool
+          <input type="password" name="password" autocomplete="current-password" required autofocus>
+        </label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn primary full">Sisene juhtpaneeli</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-head">
+          <div class="talu-mark sm" aria-hidden="true"><i>T</i><i>A</i><i>L</i><i>U</i></div>
+          <div>
+            <div class="brand-word">TALUTECH</div>
+            <div class="brand-sub">Juhtpaneel</div>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="close-menu" aria-label="Sulge menüü">✕</button>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button data-tab="dashboard" class="nav-item active"><span>◈</span> Ülevaade</button>
+        <button data-tab="inquiries" class="nav-item"><span><svg class="mail-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span> Päringud <em class="nav-badge hidden" data-badge="inquiries">0</em></button>
+        <button data-tab="finance" class="nav-item"><span>€</span> Rahaasjad <em class="nav-badge hidden" data-badge="finance">0</em></button>
+        <button data-tab="projects" class="nav-item"><span>◫</span> Projektid <em class="nav-badge hidden" data-badge="projects">0</em></button>
+        <button data-tab="devices" class="nav-item"><span>⊞</span> Seadmed <em class="nav-badge hidden" data-badge="devices">0</em></button>
+        <button data-tab="callouts" class="nav-item"><span>⌖</span> Väljakutsed <em class="nav-badge hidden" data-badge="callouts">0</em></button>
+        <button data-tab="contacts" class="nav-item"><span>⌕</span> Kontaktid</button>
+        <button data-tab="sales" class="nav-item"><span><svg class="mail-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span> Meilid <em class="nav-badge hidden" data-badge="sales">0</em></button>
+        <button data-tab="technicians" class="nav-item"><span>◎</span> Tehnikud <em class="nav-badge hidden" data-badge="technicians">0</em></button>
+        <button data-tab="users" id="nav-users" class="nav-item hidden"><span>⊕</span> Kasutajad <em class="nav-badge hidden" data-badge="users">0</em></button>
+        <button data-tab="demos" class="nav-item"><span>◩</span> Näidised</button>
+        <button data-tab="marketing" class="nav-item"><span>✺</span> Marketing</button>
+        <button data-tab="settings" class="nav-item"><span>⚙</span> Seaded</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="foot-link" href="https://talutech.ee" target="_blank" rel="noopener">↗ Avalik veebileht</a>
+        <div class="user-row">
+          <span class="muted">Kasutaja: <strong id="current-user">admin</strong></span>
+          <button id="logout-btn" class="btn ghost sm">Logi välja</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="open-menu" aria-label="Ava menüü">☰</button>
+          <h2 id="page-title">Ülevaade</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn ghost sm" id="quick-callout">+ Väljakutse</button>
+          <button class="btn ghost sm" id="quick-project">+ Projekt</button>
+          <button class="btn primary sm" id="quick-tx">+ Tehing</button>
+        </div>
+      </header>
+
+      <div id="sample-banner" class="banner hidden">
+        <div>
+          <strong>Näidisandmed on sees.</strong> Saad nendega kohe süsteemi proovida ja ühe klikiga kustutada, kui oled valmis päris andmeid sisestama.
+        </div>
+        <button id="clear-sample-btn" class="btn warn sm">Tühjenda näidisandmed</button>
+      </div>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-title">Lisa kirje</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Sulge">✕</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/marketing.js?v=2"></script>
+  <script src="/app.js?v=cs1221-inq1"></script>
+  <script src="/contacts.js?v=3"></script>
+  <script src="/dashboard.js?v=1"></script>
+  <script src="/mails.js?v=4"></script>
+  <script src="/demos.js?v=2"></script>
+  <script src="/layout.js?v=1"></script>
+  <script>
+    /* cursor spotlight on glass cards */
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target.closest && e.target.closest(".kpi, .card, .tech-card");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }, { passive: true });
+  </script>
+</body>
+</html>
