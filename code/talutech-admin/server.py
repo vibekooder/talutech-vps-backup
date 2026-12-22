@@ -994,6 +994,19 @@ def seed_sample_data(conn: sqlite3.Connection) -> None:
 INQUIRY_RATE_LIMIT: dict[str, list[float]] = {}
 
 
+EMAIL_RE = re.compile(r"[^\s/,;<>]+@[^\s/,;<>]+\.[^\s/,;<>]+")
+
+
+def split_contact(contact) -> tuple[str, str]:
+    """Split a stored inquiry contact ("email / phone", or legacy free text) into (email, phone)."""
+    contact = str(contact or "")
+    m = EMAIL_RE.search(contact)
+    email = m.group(0) if m else ""
+    rest = (contact[:m.start()] + " " + contact[m.end():]) if m else contact
+    phone = re.sub(r"\s+", " ", re.sub(r"[/,;]", " ", rest)).strip()
+    return email, phone
+
+
 def check_inquiry_rate(ip: str) -> bool:
     now = time.time()
     recent = [t for t in INQUIRY_RATE_LIMIT.get(ip, []) if now - t < 600]
@@ -1386,12 +1399,19 @@ class AdminHandler(BaseHTTPRequestHandler):
                 return self.send_json(429, {"error": "Liiga palju päringuid lühikese aja jooksul. Proovi mõne minuti pärast uuesti."})
 
             name = str(body.get("name", "")).strip()[:120]
-            contact = str(body.get("contact", "")).strip()[:160]
+            email = str(body.get("email", "")).strip()[:160]
+            phone = str(body.get("phone", "")).strip()[:60]
+            if not email and body.get("contact"):
+                email, legacy_phone = split_contact(str(body.get("contact", ""))[:160])
+                phone = phone or legacy_phone
             service = str(body.get("service", "Arvutiremont")).strip()[:60] or "Arvutiremont"
             message = str(body.get("message", "")).strip()[:2000]
             estimate = str(body.get("estimate", "")).strip()[:120]
-            if len(name) < 2 or len(contact) < 3 or len(message) < 3:
-                return self.send_json(400, {"error": "Palun täida nimi, kontakt (telefon või e-post) ja mure kirjeldus."})
+            if len(name) < 2 or not email or len(message) < 3:
+                return self.send_json(400, {"error": "Palun täida nimi, e-post ja mure kirjeldus."})
+            if not EMAIL_RE.fullmatch(email):
+                return self.send_json(400, {"error": "Palun sisesta korrektne e-posti aadress."})
+            contact = email + (f" / {phone}" if phone else "")
 
             with get_db() as conn:
                 cur = conn.execute(
@@ -1411,7 +1431,8 @@ class AdminHandler(BaseHTTPRequestHandler):
                 text_body = (
                     f"Uus päring veebilehelt talutech.ee\n\n"
                     f"Nimi: {name}\n"
-                    f"Kontakt: {contact}\n"
+                    f"E-post: {email}\n"
+                    f"Telefon: {phone or '–'}\n"
                     f"Teenus: {service}\n"
                     f"{est_line}"
                     f"Kirjeldus:\n{message}\n\n"
@@ -1422,7 +1443,8 @@ class AdminHandler(BaseHTTPRequestHandler):
                   <h2 style="margin:0 0 10px;color:#6fd6ff">Uus päring veebilehelt</h2>
                   <table style="border-collapse:collapse;width:100%;max-width:560px;font-size:14px">
                     <tr><td style="padding:6px 0;color:#a4aab6">Nimi</td><td style="padding:6px 0"><strong>{html.escape(name)}</strong></td></tr>
-                    <tr><td style="padding:6px 0;color:#a4aab6">Kontakt</td><td style="padding:6px 0"><strong>{html.escape(contact)}</strong></td></tr>
+                    <tr><td style="padding:6px 0;color:#a4aab6">E-post</td><td style="padding:6px 0"><strong>{html.escape(email)}</strong></td></tr>
+                    <tr><td style="padding:6px 0;color:#a4aab6">Telefon</td><td style="padding:6px 0"><strong>{html.escape(phone or '–')}</strong></td></tr>
                     <tr><td style="padding:6px 0;color:#a4aab6">Teenus</td><td style="padding:6px 0">{html.escape(service)}</td></tr>
                     {f'<tr><td style="padding:6px 0;color:#a4aab6">Kalkulaator</td><td style="padding:6px 0">{html.escape(estimate)}</td></tr>' if estimate else ''}
                     <tr><td style="padding:6px 0;color:#a4aab6;vertical-align:top">Kirjeldus</td><td style="padding:6px 0;white-space:pre-line">{html.escape(message)}</td></tr>
@@ -1430,7 +1452,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                   <p style="margin:18px 0 0"><a href="https://admin.talutech.ee" style="display:inline-block;background:#6fd6ff;color:#04131a;padding:10px 18px;border-radius:24px;text-decoration:none;font-weight:600">Ava Talutech Admin (Päring #{inq_id})</a></p>
                 </div>
                 """
-                reply_addr = contact if "@" in contact else ""
+                reply_addr = email
                 ok, msg = send_email_via_config(cfg, "info@talutech.ee", subject, text_body, html_body, reply_to=reply_addr)
                 log_email(conn, "info@talutech.ee", subject, "Saadetud" if ok else "Viga", "" if ok else msg, None, None)
 
@@ -1679,9 +1701,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                     kind = "callout" if inq["service"] == "Väljakutse" else "project"
 
                 if kind == "device":
-                    contact = str(inq["contact"] or "")
-                    email = contact if "@" in contact else ""
-                    phone = "" if "@" in contact else contact
+                    email, phone = split_contact(inq["contact"])
                     dev_code = generate_device_code(conn)
                     cur = conn.execute(
                         """

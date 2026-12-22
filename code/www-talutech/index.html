@@ -283,6 +283,7 @@ output small{display:block;font:400 .72rem/1 var(--mono);letter-spacing:.14em;te
 #inq input:focus,#inq select:focus,#inq textarea:focus{outline:none;border-color:var(--ice);background:#00000060;box-shadow:0 0 0 4px #6fd6ff1f}
 #inq select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 #inq textarea{min-height:130px;resize:vertical}
+@media (min-width:520px){#inq .two-b{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}}
 #inq button:disabled{opacity:.6;cursor:wait;transform:none}
 .formfoot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:4px}
 .hp{position:absolute;left:-9999px;opacity:0;pointer-events:none}
@@ -520,18 +521,23 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:c
           <label><span data-i="fName">Sinu nimi</span>
             <input type="text" name="name" placeholder="nt Mari Tamm" data-ia="placeholder:fNamePh" autocomplete="name" required>
           </label>
-          <label><span data-i="fContact">Telefon või e-post</span>
-            <input type="text" name="contact" placeholder="+372 ... või nimi@mail.ee" data-ia="placeholder:fContactPh" required>
+          <label><span data-i="fEmail">E-post</span>
+            <input type="email" name="email" placeholder="nimi@mail.ee" data-ia="placeholder:fEmailPh" autocomplete="email" required>
           </label>
         </div>
+        <div class="two two-b">
+        <label><span data-i="fPhone">Telefon (valikuline)</span>
+          <input type="tel" name="phone" placeholder="+372 ..." autocomplete="tel">
+        </label>
         <label><span data-i="fHelp">Millega saame aidata?</span>
           <select name="service">
             <option value="Arvutiremont" data-i="o1">Arvutiremont / hooldus</option>
             <option value="Veebileht" data-i="o2">Veebileht</option>
-            <option value="Tarkvara" data-i="o3">Tarkvaraarendus / erilahendus</option>
+            <option value="Tarkvara" data-i="o3">Tarkvara / erilahendus</option>
             <option value="Väljakutse" data-i="o4">Väljakutse kohale</option>
           </select>
         </label>
+        </div>
         <label><span data-i="fMsg">Kirjelda muret või soovi</span>
           <textarea name="message" data-ia="placeholder:fMsgPh" placeholder="Kirjuta lühidalt, mis seadmega tegu või millist lahendust otsid..." required></textarea>
         </label>
@@ -615,8 +621,8 @@ const EN={
  s5l:'<b>05</b> Portfolio',s5h:'See what <span class="grad">we have built</span>',s5p:'Websites, apps and IT solutions that are in real use.',openPf:'Open portfolio <span class="ar">↗</span>',
  s6l:'<b>06</b> Contact',s6h:'Describe the problem, <span class="grad">we’ll find a solution</span>',s6p:'Write via the form or call. We will reply as soon as we can.',
  iPhone:'Phone',iEmail:'Email',iAddr:'Address',
- fName:'Your name',fNamePh:'e.g. John Smith',fContact:'Phone or email',fContactPh:'+372 ... or name@mail.com',fHelp:'How can we help?',
- o1:'Computer repair / maintenance',o2:'Website',o3:'Software development / custom solution',o4:'On-site call-out',
+ fName:'Your name',fNamePh:'e.g. John Smith',fEmail:'Email',fEmailPh:'name@mail.com',fPhone:'Phone (optional)',fHelp:'How can we help?',
+ o1:'Computer repair',o2:'Website',o3:'Custom software',o4:'On-site call-out',
  fMsg:'Describe the problem or request',fMsgPh:'Briefly describe the device or the solution you are looking for...',
  fAbout:'Computer maintenance, repair, websites and software in Paide.',fPages:'Site',fPf:'Portfolio ↗',toTop:'Back to top ↑'
 };
