@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 import offer_mail
 import contacts
+import device_income
 import demo_sites  # näidislehtede generaator
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -908,6 +909,7 @@ def init_db() -> str | None:
 
         offer_mail.init_tables(conn)
         contacts.init_tables(conn)
+        device_income.init_tables(conn)
 
         seeded = conn.execute("SELECT value FROM meta WHERE key='seeded'").fetchone()
         if not seeded:
@@ -1364,8 +1366,9 @@ class AdminHandler(BaseHTTPRequestHandler):
                 with get_db() as conn:
                     rows = conn.execute(
                         """
-                        SELECT tr.*, p.title AS project_title
+                        SELECT tr.*, p.title AS project_title, dv.device_code
                         FROM transactions tr
+                        LEFT JOIN devices dv ON dv.id = tr.device_id
                         LEFT JOIN projects p ON p.id = tr.project_id
                         ORDER BY tr.date DESC, tr.id DESC
                         """
@@ -1725,6 +1728,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                         ),
                     )
                     device_id = cur.lastrowid
+                    device_income.sync(conn, device_id, None)
                     conn.execute(
                         "UPDATE inquiries SET status = 'Teisendatud seadmeks', converted_device_id = ?, assigned_technician_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                         (device_id, tech_id_int, inq_id),
@@ -1891,9 +1895,13 @@ class AdminHandler(BaseHTTPRequestHandler):
                         str(body.get("notes", "")).strip(),
                     ),
                 )
+                new_id = cur.lastrowid
                 record_section_event(conn, "devices", self.current_user() or "")
+                income_msg = device_income.sync(conn, new_id, None)
+                if income_msg:
+                    record_section_event(conn, "finance", self.current_user() or "")
                 conn.commit()
-                return self.send_json(201, {"id": cur.lastrowid, "device_code": code})
+                return self.send_json(201, {"id": new_id, "device_code": code, "income_message": income_msg})
 
         if path == "/api/sales":
             user_row = self.require_sales_specialist()
@@ -2131,6 +2139,7 @@ class AdminHandler(BaseHTTPRequestHandler):
 
         email_sent = False
         email_msg = ""
+        income_msg = ""
         with get_db() as conn:
             if resource == "technicians":
                 conn.execute(
@@ -2345,6 +2354,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                 )
             elif resource == "devices":
                 tech_id = body.get("technician_id") or None
+                old_device = conn.execute("SELECT * FROM devices WHERE id = ?", (rec_id,)).fetchone()
                 conn.execute(
                     """
                     UPDATE devices
@@ -2373,13 +2383,16 @@ class AdminHandler(BaseHTTPRequestHandler):
                         rec_id,
                     ),
                 )
+                income_msg = device_income.sync(conn, rec_id, old_device)
+                if income_msg:
+                    record_section_event(conn, "finance", self.current_user() or "")
             else:
                 return self.send_json(404, {"error": "Tundmatu ressurss"})
             sec = RESOURCE_TO_SECTION.get(resource)
             if sec:
                 record_section_event(conn, sec, self.current_user() or "")
             conn.commit()
-        return self.send_json(200, {"ok": True, "email_sent": email_sent, "email_message": email_msg})
+        return self.send_json(200, {"ok": True, "email_sent": email_sent, "email_message": email_msg, "income_message": income_msg})
 
     def do_PATCH(self) -> None:
         if not self.require_auth():
@@ -2458,8 +2471,11 @@ class AdminHandler(BaseHTTPRequestHandler):
         email_sent = False
         email_msg = ""
         with get_db() as conn:
-            old_row = conn.execute(f"SELECT * FROM {resource} WHERE id = ?", (rec_id,)).fetchone() if resource in ("projects", "callouts") else None
+            old_row = conn.execute(f"SELECT * FROM {resource} WHERE id = ?", (rec_id,)).fetchone() if resource in ("projects", "callouts", "devices") else None
             conn.execute(f"UPDATE {resource} SET {set_clause} WHERE id = ?", values)
+            income_msg = device_income.sync(conn, rec_id, old_row) if resource == "devices" else ""
+            if income_msg:
+                record_section_event(conn, "finance", self.current_user() or "")
             sec = RESOURCE_TO_SECTION.get(resource)
             if sec:
                 record_section_event(conn, sec, self.current_user() or "")
@@ -2482,7 +2498,7 @@ class AdminHandler(BaseHTTPRequestHandler):
                         summary = describe_row_changes(old_row, updates, {"status": "Staatus", "paid": "Makse"})
                         if summary:
                             email_sent, email_msg = notify_technician_callout(conn, rec_id, reason="Väljakutset uuendati", change_summary=summary)
-        return self.send_json(200, {"ok": True, "email_sent": email_sent, "email_message": email_msg})
+        return self.send_json(200, {"ok": True, "email_sent": email_sent, "email_message": email_msg, "income_message": income_msg})
 
     def do_DELETE(self) -> None:
         if not self.require_auth():

@@ -455,7 +455,7 @@ function renderFinance() {
             <tr>
               <td>${esc(t.date)}</td>
               <td><span class="badge ${badgeClass(t.type)}">${esc(t.type)}</span></td>
-              <td><strong>${esc(t.description)}</strong><div class="muted" style="font-size:12px">${esc(t.category)} • ${esc(t.payment_method)}</div></td>
+              <td><strong>${esc(t.description)}</strong><div class="muted" style="font-size:12px">${esc(t.category)} • ${esc(t.payment_method)}${t.device_code ? ` • Seade ${esc(t.device_code)}${t.device_auto ? " (automaatne)" : ""}` : ""}</div></td>
               <td>${esc(t.client_or_vendor || "–")}</td>
               <td>${esc(t.invoice_no || "–")}</td>
               <td><span class="badge ${badgeClass(t.payment_status)}">${esc(t.payment_status)}</span></td>
@@ -1440,7 +1440,7 @@ function bindContentEvents() {
   $$("[data-patch-status]").forEach((el) => el.addEventListener("change", async () => {
     const [res, id] = el.dataset.patchStatus.split(":");
     const resp = await api(`/api/${res}/${id}`, { method: "PATCH", body: JSON.stringify({ status: el.value }) });
-    toast(resp?.email_message ? `Staatus uuendatud • ${resp.email_message}` : "Staatus uuendatud");
+    toast(["Staatus uuendatud", resp?.income_message, resp?.email_message].filter(Boolean).join(" • "));
     await loadAll();
   }));
 
@@ -1872,7 +1872,7 @@ function openModal(resource, item = null, forceCreate = false) {
     form.innerHTML = `
       ${isEdit ? `<div style="margin-bottom:4px">Unikaalne ID: <code class="dev-code">${esc(v.device_code)}</code></div>` : `<div class="muted" style="font-size:12.5px">Unikaalne ID (TLT-XXXXXX) genereeritakse salvestamisel automaatselt.</div>`}
       <div class="form-row">
-        <label>Seadme tüüp <select name="device_type">${["Sülearvuti", "Lauaarvuti", "Telefon / Tahvel", "Printer / Võrk", "Muu"].map((o) => `<option ${v.device_type === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+        <label>Seadme tüüp <select name="device_type">${[...new Set(["Sülearvuti", "Lauaarvuti", "Telefon / Tahvel", "Mängukonsool", "Printer / Võrk", "Muu", v.device_type].filter(Boolean))].map((o) => `<option ${v.device_type === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>
         <label>Mark ja mudel <input type="text" name="brand_model" value="${esc(v.brand_model)}" placeholder="nt Lenovo ThinkPad T14" required></label>
       </div>
       <div class="form-row">
@@ -1982,6 +1982,12 @@ function openModal(resource, item = null, forceCreate = false) {
     e.preventDefault();
     const payload = Object.fromEntries(new FormData(form));
     if ("paid" in payload) payload.paid = Number(payload.paid);
+    if (resource === "transactions" && !isEdit && payload.type === "Tulu") {
+      const norm = (x) => String(x || "").trim().toLowerCase();
+      const dup = state.transactions.find((t) => t.device_auto && Number(t.amount) === Number(payload.amount)
+        && norm(t.client_or_vendor) === norm(payload.client_or_vendor));
+      if (dup && !confirm(`Seadme ${dup.device_code || ""} üleandmisest on sama kliendi sama summa (${fmtEur(dup.amount)}) juba tuluna kirjas. Kas lisan ikkagi teise kirje?`)) return;
+    }
     try {
       const method = isEdit ? (resource === "users" ? "PATCH" : "PUT") : "POST";
       const res = await api(isEdit ? `/api/${resource}/${item.id}` : `/api/${resource}`, {
@@ -1990,7 +1996,7 @@ function openModal(resource, item = null, forceCreate = false) {
       });
       closeModal();
       const baseMsg = isEdit ? "Muudatused salvestatud" : "Kirje lisatud";
-      const extra = res.device_code ? `ID: ${res.device_code}` : res.email_message;
+      const extra = [res.device_code ? `ID: ${res.device_code}` : res.email_message, res.income_message].filter(Boolean).join(" • ");
       toast(extra ? `${baseMsg} • ${extra}` : baseMsg);
       await loadAll();
     } catch (err) {
