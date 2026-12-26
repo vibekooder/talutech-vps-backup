@@ -1,0 +1,32 @@
+# Botide vaade: http, ainult sertifikaadi kontroll ja suunamine
+server {
+    listen 80;
+    listen [::]:80;
+    server_name uzi.talutech.ee;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/kauplemisbot-acme; }
+    location / { return 301 https://uzi.talutech.ee$request_uri; }
+}
+# Botide vaade: https, parooliga
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name uzi.talutech.ee;
+    ssl_certificate /etc/letsencrypt/live/uzi.talutech.ee/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/uzi.talutech.ee/privkey.pem;
+
+    root /var/lib/kauplemisbot-vaated;
+    index index.html;
+    auth_basic "Kauplemisbotid";
+    auth_basic_user_file /etc/nginx/kauplemisbot.htpasswd;
+
+    add_header Refresh "60";
+    add_header Cache-Control "no-store" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # Ainult lehed ise, mitte ajutised failid.
+    location = / { try_files /index.html =404; }
+    location ~ ^/(index|vaade-[a-z0-9]+)\.html$ { try_files $uri =404; }
+    location / { return 404; }
+}
