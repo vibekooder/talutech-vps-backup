@@ -1,0 +1,46 @@
+server {
+    server_name arcar.talutech.ee;
+    root /var/www/arcar;
+    index index.html;
+    # Mustand: eemalda see rida, kui broneeringud toimivad ja leht on avalikustamiseks valmis
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Security-Policy "frame-ancestors 'self'" always;
+    gzip on;
+    gzip_types text/plain text/css application/javascript;
+    location = /api/paring {
+        proxy_pass http://127.0.0.1:8792;
+        proxy_set_header X-Real-IP $remote_addr;
+        client_max_body_size 16k;
+    }
+    location /api/ {
+        proxy_pass http://127.0.0.1:8792;
+        proxy_set_header X-Real-IP $remote_addr;
+        client_max_body_size 4m;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+    location / { try_files $uri $uri/ =404; }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/arcar.talutech.ee/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/arcar.talutech.ee/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = arcar.talutech.ee) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name arcar.talutech.ee;
+    return 404; # managed by Certbot
+
+
+}
